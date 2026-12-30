@@ -23,3 +23,8 @@ Thumbs.db
 next-env.d.ts
 *.tsbuildinfo
 .vercel
+
+# Local PGlite database and browser test output
+.data/
+test-results/
+playwright-report/
