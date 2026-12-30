@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-bengali), system-ui, sans-serif;
+}
+
+/* Clear focus ring for keyboard users on every interactive element. */
+:focus-visible {
+  outline: 3px solid #0f766e;
+  outline-offset: 3px;
+}
