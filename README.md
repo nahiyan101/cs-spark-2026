@@ -1,35 +1,79 @@
-# ছবিকথা (working title)
+# ছবিকথা (ChobiKotha, working title)
 
 Entry for the SEU CS Spark 2026 hackathon, online preliminary round (30-31 December 2026).
 
 **Domain B: SDG 10, Reduced Inequalities. UN Target 10.2.**
 
-A web app that helps deaf patients and doctors in Bangladesh understand each other through pictures and simple Bangla: before, during and after a visit.
+A web app that helps deaf patients and doctors in Bangladesh understand each other through pictures and simple Bangla, before, during and after a visit. It does not diagnose, suggest medicines or translate sign language.
 
-It does not diagnose, suggest medicines or translate sign language.
+## What works
 
-**Status:** early development. Only the home page works so far.
+- **Patient:** describes a problem by tapping pictures (body part, symptom, duration, pain, warnings), then hands over the phone or shows a 6-letter code. Sees medicines and advice as pictures afterwards.
+- **Doctor:** reads a Bangla summary, asks full-screen picture questions, writes medicines and advice, and sees whether the patient understood each medicine.
+- **Admin:** manages the pictures and doctor accounts, and resets the demo. Cannot see patient data.
 
-## Run it locally
+## Demo accounts
 
-Needs Node.js 20.9 or newer (built with 26.15.1).
+All fictional. Password for each: `Demo1234!`
+
+| Role | Email |
+|---|---|
+| Patient | `patient@demo.test` |
+| Doctor | `doctor@demo.test` (then enter the visit code `DEMO24`) |
+| Admin | `admin@demo.test` |
+
+## Run it
+
+Needs Node.js 22 or newer (built with 26.15.1). No database installation is needed.
 
 ```bash
 npm install
-npm run dev
+npm run build
+npm start        # http://localhost:3000
 ```
 
-Open http://localhost:3000. Other commands: `npm run build`, `npm start`, `npm run lint`.
+Without `DATABASE_URL`, the app uses PGlite (Postgres inside Node) and saves its data in `.data/`. On a server, set `DATABASE_URL` to a Postgres connection string. Tables and demo data are created on the first request.
+
+## Test it
+
+```bash
+npm test           # logic and database tests, in memory
+npm run typecheck
+npm run lint
+
+npx playwright install chromium   # once; or set PW_CHANNEL=msedge / chrome
+npm run build
+npm run test:e2e   # full visit in a browser at phone and desktop size, with accessibility checks
+```
+
+## Code map
+
+| Path | Contents |
+|---|---|
+| `src/lib/catalog.ts` | Every picture choice and its Bangla label |
+| `src/lib/summary.ts`, `medicine.ts`, `validation.ts` | Doctor summary, understanding check, input checks |
+| `src/lib/schema.ts`, `db.ts` | Tables, demo data, database connection |
+| `src/lib/users.ts`, `auth.ts`, `visits.ts`, `cards.ts` | Login, sessions, and all database queries |
+| `src/app/actions/` | Server actions: every change the browser can request |
+| `src/app/(public)`, `src/app/(app)` | Public pages, and pages that need a login |
+| `tests/` | Tests |
+
+## Limitations
+
+The full list is on the `/docs` page. The main ones: no deaf person or doctor has tested the app yet, all demo data is invented, there is no connection to any hospital, and the app does not check whether a medicine or dose is safe.
 
 ## Third-party and AI disclosure
 
 | Item | Version | Used for |
 |---|---|---|
-| Next.js | 16.5.3 | Web framework. The config files started from the official `create-next-app` template |
-| React | 19.3.1 | User interface |
+| Next.js, React | 16.5.3, 19.3.1 | Web framework. Config files started from the official `create-next-app` template |
 | Tailwind CSS | 4.3.3 | Styling |
-| TypeScript, ESLint | 5.9.3, 10.17.0 | Type checking and linting |
-| Noto Sans Bengali (Google Fonts) | - | Bangla font |
-| Claude Code (Anthropic) | - | Generative AI assistant: helped research and compare ideas, and wrote the code and documentation so far |
+| pg | 8.23.1 | Connection to a Postgres server |
+| PGlite | 0.6.4 | Postgres inside Node for local use and tests |
+| TypeScript, ESLint, Vitest, Playwright, axe-core | see `package-lock.json` | Development and testing |
+| Noto Sans Bengali (Google Fonts, OFL) | - | Bangla font |
+| Emoji | - | Pictures, drawn by the visitor's device. The body drawing was made for this project |
 
-The project idea was chosen and the scope decided by the team. This section is updated as the project grows.
+- **Generative AI, Claude Code (Anthropic):** researched and compared ideas, and wrote the code, tests and documentation.
+- **Team:** chose the problem and the idea, questioned and rejected earlier ideas, and decided the scope.
+- The running app uses no AI and no outside API or dataset.
