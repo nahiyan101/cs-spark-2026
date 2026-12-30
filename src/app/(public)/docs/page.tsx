@@ -1,0 +1,119 @@
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import { demoPassword, demoUsers, demoVisitCode } from "@/lib/demo";
+import { site } from "@/lib/site";
+
+export const metadata: Metadata = { title: "Docs" };
+
+const libraries = [
+  ["Next.js 16.5.3, React 19.3.1", "Web framework and user interface. Config files started from the create-next-app template."],
+  ["Tailwind CSS 4.3.3", "Styling"],
+  ["pg 8.23.1", "Connects to the Postgres server"],
+  ["PGlite 0.6.4", "Postgres inside Node, for local development and tests"],
+  ["TypeScript, ESLint, Vitest, Playwright, axe-core", "Development and testing only"],
+  ["Noto Sans Bengali (Google Fonts, OFL)", "Bangla font, served from this site"],
+  ["Emoji", "All pictures are emoji drawn by the visitor's own device. The body drawing was made for this project."],
+];
+
+function Block({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="mt-10">
+      <h2 className="mb-3 text-2xl font-bold">{title}</h2>
+      <div className="space-y-3 text-lg text-slate-800">{children}</div>
+    </section>
+  );
+}
+
+const list = "list-disc space-y-2 pl-6";
+const cell = "border border-slate-300 p-3 text-left align-top";
+
+export default function DocsPage() {
+  return (
+    <article lang="en">
+      <h1 className="text-4xl font-bold text-teal-800">Documentation</h1>
+
+      <Block title="1. Overview">
+        <p>
+          <strong lang="bn">{site.name}</strong> helps deaf patients and doctors in Bangladesh understand each other
+          through pictures and simple Bangla. It covers the whole visit: before, during and after.
+        </p>
+        <ul className={list}>
+          <li><strong>Domain:</strong> B, SDG 10 (Reduced Inequalities). <strong>UN Target:</strong> 10.2.</li>
+          <li><strong>Who has the problem:</strong> deaf patients who visit a doctor without a sign language interpreter, and the doctors who treat them.</li>
+          <li><strong>The problem:</strong> without an interpreter, a patient may not be able to describe symptoms or follow instructions (<a className="underline" href="https://www.tbsnews.net/node/1548956">TBS News, 23 September 2026</a>).</li>
+        </ul>
+      </Block>
+
+      <Block title="2. How it works">
+        <ol className="list-decimal space-y-2 pl-6">
+          <li>At home, the patient taps pictures: where, what, how long, how much pain, and warnings such as allergies.</li>
+          <li>The patient hands the phone to the doctor, or shows a 6-letter code that the doctor types on their own device.</li>
+          <li>The doctor reads a short Bangla summary and asks yes/no questions with full-screen pictures.</li>
+          <li>The doctor writes medicines. The patient sees them as pictures: morning, noon, night, before or after food, how many days.</li>
+          <li>The app asks the patient when to take each medicine. If the answer is wrong, the doctor sees that and explains again.</li>
+          <li>The medicines and past visits stay on the patient&apos;s page.</li>
+        </ol>
+      </Block>
+
+      <Block title="3. Demo accounts">
+        <p>All accounts are fictional. The password for each is <code className="rounded bg-slate-100 px-2">{demoPassword}</code>. The login page also has one-tap buttons.</p>
+        <table className="w-full border-collapse">
+          <thead><tr><th scope="col" className={cell}>Role</th><th scope="col" className={cell}>Email</th></tr></thead>
+          <tbody>
+            {demoUsers.map((user) => (
+              <tr key={user.id}><td className={`${cell} capitalize`}>{user.role}</td><td className={cell}><code>{user.email}</code></td></tr>
+            ))}
+          </tbody>
+        </table>
+        <p>To try the doctor role, log in as the doctor and enter the code <code className="rounded bg-slate-100 px-2">{demoVisitCode}</code>. If someone has already finished that visit, log in as admin and press the reset button at the bottom of the page.</p>
+      </Block>
+
+      <Block title="4. Setup">
+        <p>Needs Node.js 22 or newer. No database installation is needed: without a <code>DATABASE_URL</code>, the app creates a local one in the <code>.data</code> folder.</p>
+        <pre tabIndex={0} className="overflow-x-auto rounded-xl bg-slate-900 p-4 text-base text-white"><code>{`npm install
+npm run build
+npm start          # http://localhost:3000
+
+npm test           # logic and database tests
+npm run test:e2e   # browser tests, after npm run build`}</code></pre>
+        <p>For a server, set <code>DATABASE_URL</code> to a Postgres connection string. Tables and demo data are created on the first request.</p>
+      </Block>
+
+      <Block title="5. Privacy and security">
+        <ul className={list}>
+          <li>Only the patient and the doctor linked by code can open a visit. The admin cannot see patient data.</li>
+          <li>Every page and action checks the login on the server. A finished visit can no longer be edited.</li>
+          <li>Passwords are stored as salted scrypt hashes, and only the hash of a session token is stored. Ten wrong logins cause a 15-minute block.</li>
+        </ul>
+      </Block>
+
+      <Block title="6. Simulated parts and limitations">
+        <ul className={list}>
+          <li><strong>Simulated:</strong> all demo patients, doctors, visits and medicine names are invented. The app is not connected to any hospital.</li>
+          <li>It does not diagnose, suggest medicines or check whether a dose is safe. The doctor decides everything.</li>
+          <li>It does not translate sign language. It does not replace an interpreter, especially for serious conversations.</li>
+          <li>No deaf person or doctor has tested it yet, so we do not know how well the pictures are understood.</li>
+          <li>When the doctor uses the patient&apos;s phone, the app cannot prove who typed the medicine.</li>
+          <li>It needs an internet connection. Emoji look slightly different on each device.</li>
+          <li>There is no password reset or email verification.</li>
+        </ul>
+      </Block>
+
+      <Block title="7. Similar work">
+        <p><a className="underline" href="https://www.aphp.fr/node/41813">MediPicto</a> from the Paris public hospitals also uses pictures between patients and staff. We did not find a similar app made for Bangladesh. We add preparation at home, medicine pictures to keep, and the understanding check.</p>
+      </Block>
+
+      <Block title="8. Third-party and AI disclosure">
+        <table className="w-full border-collapse">
+          <thead><tr><th scope="col" className={cell}>Item</th><th scope="col" className={cell}>Used for</th></tr></thead>
+          <tbody>{libraries.map(([name, use]) => <tr key={name}><td className={cell}>{name}</td><td className={cell}>{use}</td></tr>)}</tbody>
+        </table>
+        <ul className={list}>
+          <li><strong>Generative AI (Claude Code by Anthropic):</strong> researched and compared ideas, and wrote the code, tests and documentation.</li>
+          <li><strong>Team:</strong> chose the problem and the idea, questioned and rejected earlier ideas, and decided the scope.</li>
+          <li>The running app uses no AI and no outside API or dataset.</li>
+        </ul>
+      </Block>
+    </article>
+  );
+}
