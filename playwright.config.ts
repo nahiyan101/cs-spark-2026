@@ -24,6 +24,7 @@ export default defineConfig({
     command: `npx next start -H localhost -p ${port}`,
     url,
     timeout: 60_000,
-    env: { DATABASE_URL: "", PGLITE_DIR: "memory://" },
+    // No key: local browser tests cost nothing and cover the "AI is not available" path.
+    env: { DATABASE_URL: "", PGLITE_DIR: "memory://", OPENAI_API_KEY: "" },
   },
 });

@@ -4,6 +4,7 @@ import { bodyParts, defaultCards, type Card } from "@/lib/catalog";
 import { checkAnswer, doseText } from "@/lib/medicine";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { buildSummary, type Intake } from "@/lib/summary";
+import { missingNumbers, parseSteps } from "@/lib/steps";
 import { cleanText, isEmail, parseIntake, parseMedicine } from "@/lib/validation";
 
 const cards: Card[] = defaultCards.map((card) => ({ ...card, active: true }));
@@ -131,4 +132,25 @@ test("text helpers", () => {
   expect(cleanText(42, 10)).toBe("");
   expect(isEmail("a@b.test")).toBe(true);
   expect(isEmail("a b@c")).toBe(false);
+});
+
+describe("advice steps", () => {
+  test("keeps good steps and gives a plain icon when there is no emoji", () => {
+    expect(parseSteps([{ icon: "🚶", text: " হাঁটুন " }, { icon: "walk", text: "বিশ্রাম" }])).toEqual([
+      { icon: "🚶", text: "হাঁটুন" }, { icon: "👉", text: "বিশ্রাম" },
+    ]);
+  });
+
+  test("refuses empty, oversized and broken lists", () => {
+    const step = { icon: "🚶", text: "হাঁটুন" };
+    for (const bad of [null, "text", [], [null], [{ icon: "🚶" }], Array(7).fill(step)]) {
+      expect(parseSteps(bad)).toBeNull();
+    }
+  });
+
+  test("finds a number the AI left out, in Bangla or English digits", () => {
+    const steps = [{ icon: "🍲", text: "৭ দিন পর আসুন" }];
+    expect(missingNumbers("Come back after 7 days", steps)).toEqual([]);
+    expect(missingNumbers("২ সপ্তাহ ঝাল খাবেন না, 7 দিন পর আসবেন", steps)).toEqual(["2"]);
+  });
 });

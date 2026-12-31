@@ -60,6 +60,16 @@ test("patient and doctor complete a visit on one phone", async ({ page }, info) 
   await expect(page.getByText("এখনো যাচাই হয়নি")).toBeVisible();
   await page.getByRole("button", { name: "বিশ্রাম নিন" }).click();
   await expect(page.getByRole("button", { name: "বিশ্রাম নিন" })).toHaveAttribute("aria-pressed", "true");
+
+  // The patient sees the doctor's own advice only after the doctor approves it.
+  await page.getByLabel("নিজের ভাষায় পরামর্শ লিখুন").fill("৩ দিন ভারী কিছু তুলবেন না");
+  await page.getByRole("button", { name: "সহজ করুন" }).click();
+  await expect(page.getByText("আপনার লেখার সাথে মিলিয়ে দেখুন")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText("রোগী এই পরামর্শ দেখছেন")).toBeHidden();
+  await checkPage(page);
+  await shot("5-draft");
+  await page.getByRole("button", { name: "রোগীকে দেখান" }).click();
+  await expect(page.getByText("রোগী এই পরামর্শ দেখছেন")).toBeVisible();
   await checkPage(page);
   await shot("5-doctor");
 
@@ -86,6 +96,8 @@ test("patient and doctor complete a visit on one phone", async ({ page }, info) 
   await page.getByRole("button", { name: "ভিজিট শেষ করুন" }).click();
   await expect(page.getByRole("heading", { name: "ভিজিট শেষ" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "নমুনা ওষুধ" })).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: "ভারী" })).toBeVisible();
+  await checkPage(page);
   await shot("7-done");
 });
 

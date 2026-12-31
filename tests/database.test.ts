@@ -1,8 +1,9 @@
-import { beforeEach, describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { simplifyAdvice, takeAiTurn } from "@/lib/ai";
 import { addCard, listCards, setCardActive } from "@/lib/cards";
-import { transaction } from "@/lib/db";
+import { query, transaction } from "@/lib/db";
 import { demoPassword, demoVisitCode } from "@/lib/demo";
-import { resetDemoData } from "@/lib/schema";
+import { resetDemoData, setupDatabase } from "@/lib/schema";
 import { checkLogin, createSession, createUser, deleteSession, findSessionUser, type User } from "@/lib/users";
 import {
   addMedicine, claimVisit, createVisit, finishVisit, getVisit, listMedicines, listVisits, saveAnswer, saveUnderstood,
@@ -116,4 +117,65 @@ test("demo reset restores cards and demo visits", async () => {
   expect((await listVisits(await login("patient@demo.test"))).map((visit) => visit.id)).toEqual([
     "demo-visit-open", "demo-visit-done",
   ]);
+});
+
+describe("AI help", () => {
+  beforeEach(() => query("delete from ai_uses"));
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  // No test calls the real service.
+  function fakeAi(status: number, content: string) {
+    const fake = vi.fn<(url: string, init: RequestInit) => Promise<Response>>(async () =>
+      Response.json({ choices: [{ message: { content } }] }, { status }));
+    vi.stubEnv("OPENAI_API_KEY", "test-key");
+    vi.stubGlobal("fetch", fake);
+    return fake;
+  }
+
+  test("sends only the advice text and returns the steps", async () => {
+    const steps = [{ icon: "🚶", text: "প্রতিদিন হাঁটুন" }];
+    const fake = fakeAi(200, JSON.stringify({ steps }));
+    expect(await simplifyAdvice("demo-doctor", "প্রতিদিন হাঁটবেন")).toEqual(steps);
+    const { messages } = JSON.parse(String(fake.mock.calls[0][1].body));
+    expect(messages[1]).toEqual({ role: "user", content: "প্রতিদিন হাঁটবেন" });
+    expect(messages).toHaveLength(2);
+  });
+
+  test("returns null on an error, a broken answer or an empty list", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    for (const [status, content] of [[500, "{}"], [200, "not json"], [200, '{"steps":[]}']] as const) {
+      fakeAi(status, content);
+      expect(await simplifyAdvice("demo-doctor", "হাঁটুন")).toBeNull();
+    }
+  });
+
+  test("does nothing without a key", async () => {
+    const fake = fakeAi(200, "{}");
+    vi.stubEnv("OPENAI_API_KEY", "");
+    expect(await simplifyAdvice("demo-doctor", "হাঁটুন")).toBeNull();
+    expect(fake).not.toHaveBeenCalled();
+  });
+
+  test("stops after 40 requests a day for one user", async () => {
+    for (let i = 0; i < 40; i++) expect(await takeAiTurn("demo-doctor")).toBe(true);
+    expect(await takeAiTurn("demo-doctor")).toBe(false);
+    expect(await takeAiTurn("demo-patient")).toBe(true);
+  });
+
+  test("stops after 200 requests a day for everyone", async () => {
+    await query("insert into ai_uses (user_id) select 'demo-admin' from generate_series(1, 200)");
+    expect(await takeAiTurn("demo-doctor")).toBe(false);
+  });
+});
+
+test("a database from the first release is updated and keeps its visits", async () => {
+  await query("alter table visits drop column steps");
+  await query("drop table ai_uses");
+  await transaction(setupDatabase);
+  const visits = await listVisits(await login("patient@demo.test"));
+  expect(visits.map((visit) => visit.steps)).toEqual([[], []]);
+  expect(await takeAiTurn("demo-doctor")).toBe(true);
 });

@@ -11,7 +11,7 @@ A web app that helps deaf patients and doctors in Bangladesh understand each oth
 ## What works
 
 - **Patient:** describes a problem by tapping pictures (body part, symptom, duration, pain, warnings), then hands over the phone or shows a 6-letter code. Sees medicines and advice as pictures afterwards.
-- **Doctor:** reads a Bangla summary, asks full-screen picture questions, writes medicines and advice, and sees whether the patient understood each medicine.
+- **Doctor:** reads a Bangla summary, asks full-screen picture questions, writes medicines and advice (AI can turn typed advice into short picture steps, which the doctor must approve), and sees whether the patient understood each medicine.
 - **Admin:** manages the pictures and doctor accounts, and resets the demo. Cannot see patient data.
 
 ## Demo accounts
@@ -36,6 +36,8 @@ npm start        # http://localhost:3000
 
 Without `DATABASE_URL`, the app uses PGlite (Postgres inside Node) and saves its data in `.data/`. On a server, set `DATABASE_URL` to a Postgres connection string. Tables and demo data are created on the first request.
 
+The AI step needs `OPENAI_API_KEY`, and `OPENAI_BASE_URL` for a proxy. Both are optional: without a key, the doctor's advice is shown as written. For local use, copy `.env.example` to `.env.local`, which git ignores.
+
 ## Test it
 
 ```bash
@@ -56,6 +58,7 @@ The live site runs on Vercel with a Neon Postgres database, both in Singapore.
 |---|---|
 | `src/lib/catalog.ts` | Every picture choice and its Bangla label |
 | `src/lib/summary.ts`, `medicine.ts`, `validation.ts` | Doctor summary, understanding check, input checks |
+| `src/lib/ai.ts`, `steps.ts` | The AI request with its daily limit, and checks on its answer |
 | `src/lib/schema.ts`, `db.ts` | Tables, demo data, database connection |
 | `src/lib/users.ts`, `auth.ts`, `visits.ts`, `cards.ts` | Login, sessions, and all database queries |
 | `src/app/actions/` | Server actions: every change the browser can request |
@@ -64,7 +67,7 @@ The live site runs on Vercel with a Neon Postgres database, both in Singapore.
 
 ## Limitations
 
-The full list is on the `/docs` page. The main ones: no deaf person or doctor has tested the app yet, all demo data is invented, there is no connection to any hospital, and the app does not check whether a medicine or dose is safe.
+The full list is on the `/docs` page. The main ones: no deaf person or doctor has tested the app yet, all demo data is invented, there is no connection to any hospital, the app does not check whether a medicine or dose is safe, and AI can make mistakes when it simplifies advice.
 
 ## Third-party and AI disclosure
 
@@ -80,4 +83,4 @@ The full list is on the `/docs` page. The main ones: no deaf person or doctor ha
 
 - **Generative AI, Claude Code (Anthropic):** researched and compared ideas, and wrote the code, tests and documentation.
 - **Team:** chose the problem and the idea, questioned and rejected earlier ideas, and decided the scope.
-- The running app uses no AI and no outside API or dataset.
+- **AI inside the app, OpenAI `gpt-4.1-mini`:** one feature only, simplifying advice the doctor typed. It receives that text and nothing else, through an OpenAI-compatible proxy provided by a teammate. The app uses no other outside API and no dataset.

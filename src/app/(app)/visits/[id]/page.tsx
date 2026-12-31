@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MedicineCard } from "@/components/medicine-card";
+import { StepList } from "@/components/step-list";
 import { SummaryList } from "@/components/summary-list";
 import { Icon, primary, secondary, Section } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
@@ -44,18 +45,21 @@ export default async function VisitPage({ params }: PageProps<"/visits/[id]">) {
         </Section>
       )}
 
-      {visit.advice.length > 0 && (
+      {visit.advice.length + visit.steps.length > 0 && (
         <Section title="ডাক্তার যা করতে বলেছেন" icon="🩺">
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {visit.advice.map((adviceId) => {
-              const card = findOption(cards, adviceId);
-              return card && (
-                <li key={adviceId} className="rounded-2xl border-2 border-slate-300 p-4 text-center text-lg font-semibold">
-                  <Icon className="mb-2 block text-5xl">{card.icon}</Icon>{card.label}
-                </li>
-              );
-            })}
-          </ul>
+          <div className="grid gap-3">
+            <StepList steps={visit.steps} />
+            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {visit.advice.map((adviceId) => {
+                const card = findOption(cards, adviceId);
+                return card && (
+                  <li key={adviceId} className="rounded-2xl border-2 border-slate-300 p-4 text-center text-lg font-semibold">
+                    <Icon className="mb-2 block text-5xl">{card.icon}</Icon>{card.label}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         </Section>
       )}
 

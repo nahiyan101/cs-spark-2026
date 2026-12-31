@@ -50,6 +50,7 @@ export default function DocsPage() {
           <li>The patient hands the phone to the doctor, or shows a 6-letter code that the doctor types on their own device.</li>
           <li>The doctor reads a short Bangla summary and asks yes/no questions with full-screen pictures.</li>
           <li>The doctor writes medicines. The patient sees them as pictures: morning, noon, night, before or after food, how many days.</li>
+          <li>The doctor picks ready-made advice pictures, or types advice in their own words. AI turns that text into short, simple Bangla steps with pictures. The patient sees them only after the doctor approves them.</li>
           <li>The app asks the patient when to take each medicine. If the answer is wrong, the doctor sees that and explains again.</li>
           <li>The medicines and past visits stay on the patient&apos;s page.</li>
         </ol>
@@ -77,12 +78,14 @@ npm start          # http://localhost:3000
 npm test           # logic and database tests
 npm run test:e2e   # browser tests, after npm run build`}</code></pre>
         <p>For a server, set <code>DATABASE_URL</code> to a Postgres connection string. Tables and demo data are created on the first request.</p>
+        <p>For the AI step, set <code>OPENAI_API_KEY</code>, and <code>OPENAI_BASE_URL</code> if you use a proxy. Both are optional: without a key, the doctor&apos;s advice is shown as written. <code>.env.example</code> lists all settings.</p>
       </Block>
 
       <Block title="5. Privacy and security">
         <ul className={list}>
           <li>Only the patient and the doctor linked by code can open a visit. The admin cannot see patient data.</li>
           <li>Every page and action checks the login on the server. A finished visit can no longer be edited.</li>
+          <li>The AI service receives only the advice text the doctor types. The app does not add the patient&apos;s name, symptoms or medicines. The API key stays on the server.</li>
           <li>Passwords are stored as salted scrypt hashes, and only the hash of a session token is stored. Ten wrong logins cause a 15-minute block.</li>
         </ul>
       </Block>
@@ -92,6 +95,8 @@ npm run test:e2e   # browser tests, after npm run build`}</code></pre>
           <li><strong>Simulated:</strong> all demo patients, doctors, visits and medicine names are invented. The app is not connected to any hospital.</li>
           <li>It does not diagnose, suggest medicines or check whether a dose is safe. The doctor decides everything.</li>
           <li>It does not translate sign language. It does not replace an interpreter, especially for serious conversations.</li>
+          <li>AI can make mistakes when it simplifies advice. The app warns when a number is missing, but it cannot find every error, so the doctor must read each step before approving it.</li>
+          <li>AI help stops after 40 requests per user or 200 in total in 24 hours, to control the cost. The doctor&apos;s own text is then shown as written.</li>
           <li>No deaf person or doctor has tested it yet, so we do not know how well the pictures are understood.</li>
           <li>When the doctor uses the patient&apos;s phone, the app cannot prove who typed the medicine.</li>
           <li>It needs an internet connection. Emoji look slightly different on each device.</li>
@@ -111,7 +116,7 @@ npm run test:e2e   # browser tests, after npm run build`}</code></pre>
         <ul className={list}>
           <li><strong>Generative AI (Claude Code by Anthropic):</strong> researched and compared ideas, and wrote the code, tests and documentation.</li>
           <li><strong>Team:</strong> chose the problem and the idea, questioned and rejected earlier ideas, and decided the scope.</li>
-          <li>The running app uses no AI and no outside API or dataset.</li>
+          <li><strong>AI inside the app (OpenAI gpt-4.1-mini):</strong> one feature only, simplifying advice the doctor typed. Requests go through an OpenAI-compatible proxy provided by a teammate. The app uses no other outside API and no dataset.</li>
         </ul>
       </Block>
     </article>

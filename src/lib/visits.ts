@@ -1,6 +1,7 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { query } from "./db";
 import type { Medicine } from "./medicine";
+import type { Step } from "./steps";
 import type { Intake } from "./summary";
 import type { User } from "./users";
 import type { MedicineInput } from "./validation";
@@ -16,11 +17,12 @@ export type Visit = {
   intake: Intake;
   answers: Record<string, string>;
   advice: string[];
+  steps: Step[];
   createdAt: Date;
 };
 
 const selectVisit = `
-  select v.id, v.code, v.status, v.intake, v.answers, v.advice,
+  select v.id, v.code, v.status, v.intake, v.answers, v.advice, v.steps,
     v.patient_id as "patientId", p.name as "patientName",
     v.doctor_id as "doctorId", d.name as "doctorName", v.created_at as "createdAt"
   from visits v
@@ -72,6 +74,10 @@ export async function saveAnswer(visitId: string, questionId: string, answer: st
 
 export async function saveAdvice(visitId: string, advice: string[]): Promise<void> {
   await query("update visits set advice = $2 where id = $1", [visitId, JSON.stringify(advice)]);
+}
+
+export async function saveSteps(visitId: string, steps: Step[]): Promise<void> {
+  await query("update visits set steps = $2 where id = $1", [visitId, JSON.stringify(steps)]);
 }
 
 export async function finishVisit(visitId: string): Promise<void> {

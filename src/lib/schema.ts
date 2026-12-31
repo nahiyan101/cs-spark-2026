@@ -41,6 +41,8 @@ const tables = [
     advice jsonb not null default '[]',
     created_at timestamptz not null default now()
   )`,
+  // Added after the first release, so it also updates a database that already exists.
+  `alter table visits add column if not exists steps jsonb not null default '[]'`,
   `create index if not exists visits_patient on visits (patient_id, created_at desc)`,
   `create index if not exists visits_doctor on visits (doctor_id, created_at desc)`,
   `create table if not exists medicines (
@@ -56,6 +58,11 @@ const tables = [
     created_at timestamptz not null default now()
   )`,
   `create index if not exists medicines_visit on medicines (visit_id, created_at)`,
+  `create table if not exists ai_uses (
+    user_id text not null references users(id) on delete cascade,
+    created_at timestamptz not null default now()
+  )`,
+  `create index if not exists ai_uses_time on ai_uses (created_at)`,
 ];
 
 /** Makes others wait until this transaction ends, so two servers never set up or reset together. */

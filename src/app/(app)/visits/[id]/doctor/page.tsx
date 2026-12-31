@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { finishVisit, removeMedicine, toggleAdvice } from "@/app/actions/visits";
+import { clearSteps, finishVisit, removeMedicine, toggleAdvice } from "@/app/actions/visits";
 import { MedicineCard } from "@/components/medicine-card";
 import { MedicineForm } from "@/components/medicine-form";
+import { OwnAdvice } from "@/components/own-advice";
 import { QuestionCards } from "@/components/question-cards";
+import { StepList } from "@/components/step-list";
 import { SummaryList } from "@/components/summary-list";
 import { Icon, primary, secondary, Section } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
@@ -66,6 +68,16 @@ export default async function DoctorVisitPage({ params }: PageProps<"/visits/[id
             );
           })}
         </div>
+        <OwnAdvice visitId={id} />
+        {visit.steps.length > 0 && (
+          <div className="mt-4">
+            <h3 className="mb-2 text-xl font-bold">রোগী এই পরামর্শ দেখছেন</h3>
+            <StepList steps={visit.steps} />
+            <form action={clearSteps.bind(null, id)}>
+              <button className="min-h-11 px-2 font-semibold text-red-700 underline">এই পরামর্শগুলো মুছুন</button>
+            </form>
+          </div>
+        )}
       </Section>
 
       <Section title="৪. রোগী বুঝেছেন কিনা দেখুন" icon="🤔">
