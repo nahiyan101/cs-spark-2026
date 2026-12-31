@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { checkMedicine } from "@/app/actions/visits";
 import { toBn } from "@/lib/bn";
 import { doseTimes, findOption, foodOptions, medicineForms } from "@/lib/catalog";
@@ -22,6 +22,11 @@ export function UnderstandingCheck({ medicines, visitId, backTo }: {
   const [result, setResult] = useState<CheckResult>();
   const [pending, startTransition] = useTransition();
   const medicine = medicines[index];
+
+  // On a phone the answer button is far down, so go back up to where the result or next medicine is.
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [index, result]);
 
   function clear() {
     setTimes([]);

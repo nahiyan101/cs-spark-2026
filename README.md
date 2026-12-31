@@ -1,4 +1,8 @@
-# ছবিকথা (ChobiKotha, working title)
+# ছবিকথা (ChobiKotha)
+
+**Speak in pictures, understand in pictures.** A bridge between deaf patients and doctors in Bangladesh.
+
+![Home page with a picture conversation between a patient and a doctor](docs/screenshots/home.jpg)
 
 **Live site:** https://cs-spark-2026.vercel.app (documentation at [/docs](https://cs-spark-2026.vercel.app/docs))
 
@@ -7,6 +11,26 @@ Entry for the SEU CS Spark 2026 hackathon, online preliminary round (30-31 Decem
 **Domain B: SDG 10, Reduced Inequalities. UN Target 10.2.**
 
 A web app that helps deaf patients and doctors in Bangladesh understand each other through pictures and simple Bangla, before, during and after a visit. It does not diagnose, suggest medicines or translate sign language.
+
+## The problem
+
+A deaf patient without a sign language interpreter may not be able to describe symptoms, answer the doctor or follow the medicine instructions ([TBS News, 23 September 2026](https://www.tbsnews.net/node/1548956)). ছবিকথা gives both sides a shared language of pictures, and checks that the instructions were understood.
+
+## How a visit works
+
+```mermaid
+flowchart LR
+  A["🏠 Patient taps pictures:<br/>where, what, how long, pain, allergies"] --> B["📱 Hands over the phone<br/>or shows a 6-letter code"]
+  B --> C["🩺 Doctor reads the summary,<br/>asks picture questions"]
+  C --> D["💊 Medicines and advice<br/>become pictures"]
+  D --> E{"🤔 Did the patient<br/>understand?"}
+  E -- No --> D
+  E -- Yes --> F["📋 Everything stays<br/>on the patient's page"]
+```
+
+![Choosing a body part, answering a question, approving AI advice, and a wrong answer in the understanding check](docs/screenshots/visit.jpg)
+
+Yellow always means the patient and green always means the doctor.
 
 ## What works
 
@@ -83,4 +107,5 @@ The full list is on the `/docs` page. The main ones: no deaf person or doctor ha
 
 - **Generative AI, Claude Code (Anthropic):** researched and compared ideas, and wrote the code, tests and documentation.
 - **Team:** chose the problem and the idea, questioned and rejected earlier ideas, and decided the scope.
+- **Demo video:** narration by Google Gemini text-to-speech, screen recording and motion graphics made with scripts written by Claude Code. The people and medicines in it are invented.
 - **AI inside the app, OpenAI `gpt-4.1-mini`:** one feature only, simplifying advice the doctor typed. It receives that text and nothing else, through an OpenAI-compatible proxy provided by a teammate. The app uses no other outside API and no dataset.

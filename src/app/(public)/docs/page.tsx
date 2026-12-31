@@ -117,6 +117,7 @@ npm run test:e2e   # browser tests, after npm run build`}</code></pre>
         <ul className={list}>
           <li><strong>Generative AI (Claude Code by Anthropic):</strong> researched and compared ideas, and wrote the code, tests and documentation.</li>
           <li><strong>Team:</strong> chose the problem and the idea, questioned and rejected earlier ideas, and decided the scope.</li>
+          <li><strong>Demo video:</strong> the voice is Google Gemini text-to-speech. The screen recording and motion graphics were made with scripts written by Claude Code.</li>
           <li><strong>AI inside the app (OpenAI gpt-4.1-mini):</strong> one feature only, simplifying advice the doctor typed. Requests go through an OpenAI-compatible proxy provided by a teammate. The app uses no other outside API and no dataset.</li>
         </ul>
       </Block>

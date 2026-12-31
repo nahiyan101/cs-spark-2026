@@ -78,7 +78,7 @@ test("patient and doctor complete a visit on one phone", async ({ page }, info) 
   await tap(page, "সকাল");
   await tap(page, "খাওয়ার পরে");
   await page.getByRole("button", { name: "দেখুন ঠিক হলো কিনা" }).click();
-  await expect(page.getByText("ঠিক হয়নি")).toBeVisible();
+  await expect(page.getByText("ঠিক হয়নি")).toBeInViewport();
   await checkPage(page);
   await shot("6-wrong");
   await page.getByRole("link", { name: "ফিরে যান" }).click();
