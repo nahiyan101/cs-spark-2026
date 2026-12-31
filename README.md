@@ -28,7 +28,7 @@ flowchart LR
   E -- Yes --> F["📋 Everything stays<br/>on the patient's page"]
 ```
 
-![Choosing a body part, answering a question, approving AI advice, and a wrong answer in the understanding check](docs/screenshots/visit.jpg)
+![Choosing how long it has lasted, answering a question, approving AI advice, and a wrong answer in the understanding check](docs/screenshots/visit.jpg)
 
 Yellow always means the patient and green always means the doctor.
 
