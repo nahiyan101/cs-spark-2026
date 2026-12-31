@@ -1,17 +1,18 @@
 import { cleanText } from "./validation";
 
-/** One thing the patient must do, shown as a picture with a short text. */
+/** One thing the patient must do or answer, shown as a picture with a short text. */
 export type Step = { icon: string; text: string };
 
-export const adviceLength = 300;
+export const maxTextLength = 300;
 export const maxSteps = 12;
+export const maxQuestions = 8;
 
 /** Checks steps that came from the AI or the browser. Returns null when they cannot be used. */
 export function parseSteps(value: unknown): Step[] | null {
   if (!Array.isArray(value) || value.length === 0 || value.length > 6) return null;
   const steps = value.map((item) => {
     const icon = cleanText(item?.icon, 16);
-    return { icon: /\p{Extended_Pictographic}/u.test(icon) ? icon : "👉", text: cleanText(item?.text, adviceLength) };
+    return { icon: /\p{Extended_Pictographic}/u.test(icon) ? icon : "👉", text: cleanText(item?.text, maxTextLength) };
   });
   return steps.every((step) => step.text) ? steps : null;
 }

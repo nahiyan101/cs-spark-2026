@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { simplifyAdvice, takeAiTurn } from "@/lib/ai";
+import { simplify, takeAiTurn } from "@/lib/ai";
 import { addCard, listCards, setCardActive } from "@/lib/cards";
 import { query, transaction } from "@/lib/db";
+import { listCurrentMedicines, toggleDose } from "@/lib/doses";
 import { demoPassword, demoVisitCode } from "@/lib/demo";
 import { resetDemoData, setupDatabase } from "@/lib/schema";
 import { checkLogin, createSession, createUser, deleteSession, findSessionUser, type User } from "@/lib/users";
@@ -138,7 +139,7 @@ describe("AI help", () => {
   test("sends only the advice text and returns the steps", async () => {
     const steps = [{ icon: "🚶", text: "প্রতিদিন হাঁটুন" }];
     const fake = fakeAi(200, JSON.stringify({ steps }));
-    expect(await simplifyAdvice("demo-doctor", "প্রতিদিন হাঁটবেন")).toEqual(steps);
+    expect(await simplify("advice", "demo-doctor", "প্রতিদিন হাঁটবেন")).toEqual(steps);
     const { messages } = JSON.parse(String(fake.mock.calls[0][1].body));
     expect(messages[1]).toEqual({ role: "user", content: "প্রতিদিন হাঁটবেন" });
     expect(messages).toHaveLength(2);
@@ -148,14 +149,14 @@ describe("AI help", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     for (const [status, content] of [[500, "{}"], [200, "not json"], [200, '{"steps":[]}']] as const) {
       fakeAi(status, content);
-      expect(await simplifyAdvice("demo-doctor", "হাঁটুন")).toBeNull();
+      expect(await simplify("advice", "demo-doctor", "হাঁটুন")).toBeNull();
     }
   });
 
   test("does nothing without a key", async () => {
     const fake = fakeAi(200, "{}");
     vi.stubEnv("OPENAI_API_KEY", "");
-    expect(await simplifyAdvice("demo-doctor", "হাঁটুন")).toBeNull();
+    expect(await simplify("advice", "demo-doctor", "হাঁটুন")).toBeNull();
     expect(fake).not.toHaveBeenCalled();
   });
 
@@ -172,10 +173,38 @@ describe("AI help", () => {
 });
 
 test("a database from the first release is updated and keeps its visits", async () => {
-  await query("alter table visits drop column steps");
-  await query("drop table ai_uses");
+  await query("alter table visits drop column steps, drop column questions");
+  await query("drop table ai_uses, doses");
   await transaction(setupDatabase);
   const visits = await listVisits(await login("patient@demo.test"));
-  expect(visits.map((visit) => visit.steps)).toEqual([[], []]);
+  expect(visits.map((visit) => [visit.steps, visit.questions])).toEqual([[[], []], [[], []]]);
   expect(await takeAiTurn("demo-doctor")).toBe(true);
+});
+
+describe("today's medicines", () => {
+  const names = async (now?: Date) => (await listCurrentMedicines("demo-patient", now)).map((medicine) => medicine.name);
+
+  test("counts the days before today and shows a missed dose", async () => {
+    const [tablet, syrup] = await listCurrentMedicines("demo-patient");
+    expect(tablet).toMatchObject({ dueBefore: 4, takenBefore: 3, takenToday: [] });
+    expect(syrup).toMatchObject({ dueBefore: 6, takenBefore: 5, takenToday: [] });
+  });
+
+  test("a medicine disappears when its days are over", async () => {
+    const inDays = (days: number) => new Date(Date.now() + days * 86_400_000);
+    expect(await names(inDays(2))).toHaveLength(2);
+    expect(await names(inDays(3))).toEqual(["নমুনা সিরাপ খ"]);
+    expect(await names(inDays(5))).toEqual([]);
+  });
+
+  test("ticks and unticks today's dose, but only the patient's own", async () => {
+    const today = async () => (await listCurrentMedicines("demo-patient"))[0].takenToday;
+    await toggleDose("demo-patient", "demo-medicine-1", "morning");
+    expect(await today()).toEqual(["morning"]);
+    await toggleDose("demo-patient", "demo-medicine-1", "noon"); // not a time for this medicine
+    await toggleDose("demo-doctor", "demo-medicine-1", "night"); // not this person's medicine
+    expect(await today()).toEqual(["morning"]);
+    await toggleDose("demo-patient", "demo-medicine-1", "morning");
+    expect(await today()).toEqual([]);
+  });
 });

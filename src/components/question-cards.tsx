@@ -2,20 +2,20 @@
 
 import { useRef, useState, useTransition } from "react";
 import { answerQuestion } from "@/app/actions/visits";
-import { findOption, questionAnswers, type Card } from "@/lib/catalog";
+import { findOption, questionAnswers, type Option } from "@/lib/catalog";
 import { Icon } from "./ui";
 
 /** The doctor picks a question, it fills the screen, and the patient taps the answer. */
 export function QuestionCards({ visitId, questions, answers }: {
   visitId: string;
-  questions: Card[];
+  questions: Option[];
   answers: Record<string, string>;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [current, setCurrent] = useState<Card>();
+  const [current, setCurrent] = useState<Option>();
   const [pending, startTransition] = useTransition();
 
-  function ask(question: Card) {
+  function ask(question: Option) {
     setCurrent(question);
     dialog.current?.showModal();
   }

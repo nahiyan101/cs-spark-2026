@@ -24,6 +24,7 @@ test("patient and doctor complete a visit on one phone", async ({ page }, info) 
   await shot("1-patient");
 
   await page.getByRole("link", { name: "নতুন সমস্যা জানান" }).click();
+  await expect(page.getByRole("heading", { name: "কোথায় সমস্যা?" })).toBeVisible();
   await expect(page.getByRole("button", { name: "পরে" })).toBeDisabled();
   await tap(page, "পেট");
   await checkPage(page);
@@ -53,6 +54,14 @@ test("patient and doctor complete a visit on one phone", async ({ page }, info) 
   await page.getByRole("dialog").getByRole("button", { name: "না", exact: true }).click();
   await expect(page.getByRole("button", { name: /রাতে ঘুম হয়\?.*না/ })).toBeVisible();
 
+  // The doctor's own question joins the list after approval, and the patient can answer it.
+  await page.getByLabel("নিজের প্রশ্ন লিখুন").fill("সিঁড়ি দিয়ে উঠলে শ্বাসকষ্ট হয়?");
+  await page.getByRole("button", { name: "সহজ করুন" }).first().click();
+  await page.getByRole("button", { name: "প্রশ্নটা যোগ করুন" }).click({ timeout: 20_000 });
+  await page.getByRole("button", { name: /সিঁড়ি/ }).first().click();
+  await page.getByRole("dialog").getByRole("button", { name: "হ্যাঁ", exact: true }).click();
+  await expect(page.getByRole("button", { name: /সিঁড়ি.*হ্যাঁ/ }).first()).toBeVisible();
+
   await page.getByLabel("ওষুধের নাম").fill("নমুনা ওষুধ");
   await page.getByRole("checkbox", { name: "সকাল" }).check();
   await page.getByRole("checkbox", { name: "রাত" }).check();
@@ -63,7 +72,7 @@ test("patient and doctor complete a visit on one phone", async ({ page }, info) 
 
   // The patient sees the doctor's own advice only after the doctor approves it.
   await page.getByLabel("নিজের ভাষায় পরামর্শ লিখুন").fill("৩ দিন ভারী কিছু তুলবেন না");
-  await page.getByRole("button", { name: "সহজ করুন" }).click();
+  await page.getByRole("button", { name: "সহজ করুন" }).last().click();
   await expect(page.getByText("আপনার লেখার সাথে মিলিয়ে দেখুন")).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText("রোগী এই পরামর্শ দেখছেন")).toBeHidden();
   await checkPage(page);
@@ -99,6 +108,24 @@ test("patient and doctor complete a visit on one phone", async ({ page }, info) 
   await expect(page.getByRole("listitem").filter({ hasText: "ভারী" })).toBeVisible();
   await checkPage(page);
   await shot("7-done");
+
+  await page.goto("/patient");
+  const dose = page.getByRole("button", { name: /নমুনা ওষুধ/ }).first();
+  await dose.click();
+  await expect(dose).toHaveAttribute("aria-pressed", "true");
+  await checkPage(page);
+  await shot("8-today");
+
+  await page.getByRole("link", { name: "জরুরি কার্ড" }).click();
+  await expect(page.getByRole("heading", { name: "আমি কানে শুনি না" })).toBeVisible();
+  await expect(page.getByText("ওষুধে অ্যালার্জি")).toBeVisible();
+  await expect(page.getByText("নমুনা ওষুধ").first()).toBeVisible();
+  await checkPage(page);
+  await shot("9-card");
+  await page.getByRole("button", { name: /অ্যাম্বুলেন্স ডাকুন/ }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await checkPage(page);
+  await page.screenshot({ path: info.outputPath("10-phrase.png") });
 });
 
 test("doctor opens a visit with the demo code", async ({ page }) => {
@@ -109,6 +136,7 @@ test("doctor opens a visit with the demo code", async ({ page }) => {
   await page.getByLabel(/৬ অক্ষরের কোড/).fill("demo24");
   await page.getByRole("button", { name: "ভিজিট খুলুন" }).click();
   await expect(page.getByText("ওষুধে অ্যালার্জি")).toBeVisible();
+  await expect(page.getByText("৪ বারের মধ্যে ৩ বার খেয়েছেন")).toBeVisible();
 });
 
 test("admin hides and shows a picture, but cannot open visits", async ({ page }) => {
@@ -123,7 +151,7 @@ test("admin hides and shows a picture, but cannot open visits", async ({ page })
 });
 
 test("private pages need a login, and roles stay separate", async ({ page }) => {
-  for (const path of ["/patient", "/doctor", "/admin", "/visits/demo-visit-done"]) {
+  for (const path of ["/patient", "/patient/card", "/doctor", "/admin", "/visits/demo-visit-done"]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/login$/);
   }

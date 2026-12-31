@@ -1,4 +1,5 @@
 import { defaultCards } from "./catalog";
+import { dayInDhaka } from "./day";
 import { demoPassword, demoUsers, demoVisitCode } from "./demo";
 import { hashPassword } from "./password";
 
@@ -43,6 +44,7 @@ const tables = [
   )`,
   // Added after the first release, so it also updates a database that already exists.
   `alter table visits add column if not exists steps jsonb not null default '[]'`,
+  `alter table visits add column if not exists questions jsonb not null default '[]'`,
   `create index if not exists visits_patient on visits (patient_id, created_at desc)`,
   `create index if not exists visits_doctor on visits (doctor_id, created_at desc)`,
   `create table if not exists medicines (
@@ -58,6 +60,12 @@ const tables = [
     created_at timestamptz not null default now()
   )`,
   `create index if not exists medicines_visit on medicines (visit_id, created_at)`,
+  `create table if not exists doses (
+    medicine_id text not null references medicines(id) on delete cascade,
+    day text not null,
+    time text not null,
+    primary key (medicine_id, day, time)
+  )`,
   `create table if not exists ai_uses (
     user_id text not null references users(id) on delete cascade,
     created_at timestamptz not null default now()
@@ -114,7 +122,7 @@ export async function resetDemoData(run: Run): Promise<void> {
     "demo-visit-done", "DEMO23", doctor.id, "done",
     { bodyPartIds: ["throat"], symptomIds: ["symptom-cough", "symptom-fever"], alertIds: ["none"], durationId: "days", pain: 1, note: "" },
     { "question-eat": "yes", "question-sleep": "no" },
-    ["advice-rest", "advice-water"], 12,
+    ["advice-rest", "advice-water"], 2,
   );
   await addVisit(
     "demo-visit-open", demoVisitCode, null, "open",
@@ -132,5 +140,14 @@ export async function resetDemoData(run: Run): Promise<void> {
        values ($1, 'demo-visit-done', $2, $3, $4, $5, $6, $7, $8)`,
       [id, name, form, amount, JSON.stringify(times), food, days, understood],
     );
+  }
+  // Two days of ticks, with one missed dose of each medicine.
+  const dosesTaken = [
+    ["demo-medicine-1", 2, ["morning", "night"]], ["demo-medicine-1", 1, ["morning"]],
+    ["demo-medicine-2", 2, ["morning", "noon", "night"]], ["demo-medicine-2", 1, ["morning", "night"]],
+  ] as const;
+  for (const [id, daysAgo, times] of dosesTaken) {
+    const day = dayInDhaka(new Date(Date.now() - daysAgo * 86_400_000));
+    for (const time of times) await run("insert into doses (medicine_id, day, time) values ($1, $2, $3)", [id, day, time]);
   }
 }

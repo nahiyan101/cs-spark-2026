@@ -1,14 +1,15 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { simplifyAdvice } from "@/lib/ai";
+import { simplify, type TextKind } from "@/lib/ai";
 import { requireUser } from "@/lib/auth";
 import { toBn } from "@/lib/bn";
 import { listCards } from "@/lib/cards";
 import { questionAnswers } from "@/lib/catalog";
 import { checkAnswer } from "@/lib/medicine";
-import { adviceLength, maxSteps, missingNumbers, parseSteps, type Step } from "@/lib/steps";
+import { maxQuestions, maxSteps, maxTextLength, missingNumbers, parseSteps, type Step } from "@/lib/steps";
 import { cleanText, parseIntake, parseMedicine } from "@/lib/validation";
 import * as visits from "@/lib/visits";
 import type { FormState } from "./auth";
@@ -41,10 +42,9 @@ export async function openByCode(_state: FormState, form: FormData): Promise<For
 }
 
 export async function answerQuestion(visitId: string, questionId: string, answer: string): Promise<void> {
-  await requireOpenVisit(visitId);
-  const cards = await listCards();
-  const question = cards.find((card) => card.id === questionId && card.kind === "question");
-  if (!question || !questionAnswers.some((option) => option.id === answer)) return;
+  const visit = await requireOpenVisit(visitId);
+  const known = [...(await listCards()).filter((card) => card.kind === "question"), ...visit.questions];
+  if (!known.some((question) => question.id === questionId) || !questionAnswers.some((option) => option.id === answer)) return;
   await visits.saveAnswer(visitId, questionId, answer);
   refresh(visitId);
 }
@@ -77,21 +77,33 @@ export async function toggleAdvice(visitId: string, adviceId: string): Promise<v
 }
 
 /**
- * Makes the doctor's own advice simple. Nothing is saved here: the doctor reads the draft first.
+ * Makes the doctor's own advice or question simple. Nothing is saved here: the doctor reads the draft first.
  * Without AI, the draft is the doctor's text as written, so the visit can always go on.
  */
-export async function draftAdvice(visitId: string, text: string): Promise<{ steps: Step[]; warning?: string }> {
+export async function draftText(visitId: string, kind: TextKind, input: string): Promise<{ steps: Step[]; warning?: string }> {
   await requireOpenVisit(visitId);
-  const advice = cleanText(text, adviceLength);
-  const steps = advice && (await simplifyAdvice((await requireUser()).id, advice));
+  const text = cleanText(input, maxTextLength);
+  const steps = text && (await simplify(kind === "question" ? "question" : "advice", (await requireUser()).id, text));
   if (!steps) {
-    return { steps: [{ icon: "📝", text: advice }], warning: "AI এটা সাজাতে পারেনি। আপনার লেখাটাই দেখানো যাবে।" };
+    const tip = kind === "question" ? " হ্যাঁ বা না দিয়ে উত্তর হয়, এমন প্রশ্ন লিখলে ভালো।" : "";
+    return { steps: [{ icon: "📝", text }], warning: `AI এটা সাজাতে পারেনি। আপনার লেখাটাই দেখানো যাবে।${tip}` };
   }
-  const missing = missingNumbers(advice, steps);
+  const missing = missingNumbers(text, steps);
   return {
     steps,
     warning: missing.length > 0 ? `এই সংখ্যা বাদ পড়েছে: ${missing.map((number) => toBn(Number(number))).join(", ")}` : undefined,
   };
+}
+
+/** Adds the questions the doctor approved to the picture questions of this visit. */
+export async function saveQuestions(visitId: string, input: unknown): Promise<FormState> {
+  const visit = await requireOpenVisit(visitId);
+  const steps = parseSteps(input);
+  if (!steps) return { error: "প্রশ্নটা আবার লিখুন।" };
+  if (visit.questions.length + steps.length > maxQuestions) return { error: `সর্বোচ্চ ${toBn(maxQuestions)}টি নিজের প্রশ্ন দেওয়া যায়।` };
+  const added = steps.map((step) => ({ id: `own-${randomUUID()}`, icon: step.icon, label: step.text }));
+  await visits.saveQuestions(visitId, [...visit.questions, ...added]);
+  refresh(visitId);
 }
 
 /** Saves the steps the doctor approved. */

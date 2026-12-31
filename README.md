@@ -34,8 +34,10 @@ Yellow always means the patient and green always means the doctor.
 
 ## What works
 
-- **Patient:** describes a problem by tapping pictures (body part, symptom, duration, pain, warnings), then hands over the phone or shows a 6-letter code. Sees medicines and advice as pictures afterwards.
-- **Doctor:** reads a Bangla summary, asks full-screen picture questions, writes medicines and advice (AI can turn typed advice into short picture steps, which the doctor must approve), and sees whether the patient understood each medicine.
+- **Patient:** describes a problem by tapping pictures (body part, symptom, duration, pain, warnings), then hands over the phone or shows a 6-letter code. Sees medicines and advice as pictures afterwards, prints them, and ticks each dose taken today.
+- **Emergency card:** one tap shows "I cannot hear" with the patient's allergies and current medicines, and large requests such as "call 999 for an ambulance".
+- **Doctor:** reads a Bangla summary, asks full-screen picture questions, writes medicines and advice, and sees whether the patient understood each medicine and how many earlier doses were missed.
+- **AI help for the doctor:** typed advice becomes short picture steps, and a typed question becomes yes/no picture questions. The patient sees them only after the doctor approves.
 - **Admin:** manages the pictures and doctor accounts, and resets the demo. Cannot see patient data.
 
 ## Demo accounts
@@ -83,6 +85,7 @@ The live site runs on Vercel with a Neon Postgres database, both in Singapore.
 | `src/lib/catalog.ts` | Every picture choice and its Bangla label |
 | `src/lib/summary.ts`, `medicine.ts`, `validation.ts` | Doctor summary, understanding check, input checks |
 | `src/lib/ai.ts`, `steps.ts` | The AI request with its daily limit, and checks on its answer |
+| `src/lib/doses.ts` | Current medicines and the daily ticks |
 | `src/lib/schema.ts`, `db.ts` | Tables, demo data, database connection |
 | `src/lib/users.ts`, `auth.ts`, `visits.ts`, `cards.ts` | Login, sessions, and all database queries |
 | `src/app/actions/` | Server actions: every change the browser can request |
@@ -91,7 +94,7 @@ The live site runs on Vercel with a Neon Postgres database, both in Singapore.
 
 ## Limitations
 
-The full list is on the `/docs` page. The main ones: no deaf person or doctor has tested the app yet, all demo data is invented, there is no connection to any hospital, the app does not check whether a medicine or dose is safe, and AI can make mistakes when it simplifies advice.
+The full list is on the `/docs` page. The main ones: no deaf person or doctor has tested the app yet, all demo data is invented, there is no connection to any hospital, the app does not check whether a medicine or dose is safe, and AI can make mistakes when it simplifies text.
 
 ## Third-party and AI disclosure
 
@@ -108,4 +111,4 @@ The full list is on the `/docs` page. The main ones: no deaf person or doctor ha
 - **Generative AI, Claude Code (Anthropic):** researched and compared ideas, and wrote the code, tests and documentation.
 - **Team:** chose the problem and the idea, questioned and rejected earlier ideas, and decided the scope.
 - **Demo video:** narration by Google Gemini text-to-speech, screen recording and motion graphics made with scripts written by Claude Code. The people and medicines in it are invented.
-- **AI inside the app, OpenAI `gpt-4.1-mini`:** one feature only, simplifying advice the doctor typed. It receives that text and nothing else, through an OpenAI-compatible proxy provided by a teammate. The app uses no other outside API and no dataset.
+- **AI inside the app, OpenAI `gpt-4.1-mini`:** one job only, simplifying the advice and questions the doctor types. It receives that text and nothing else, through an OpenAI-compatible proxy provided by a teammate. The app uses no other outside API and no dataset.

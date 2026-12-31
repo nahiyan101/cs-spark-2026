@@ -3,13 +3,15 @@ import { notFound, redirect } from "next/navigation";
 import { clearSteps, finishVisit, removeMedicine, toggleAdvice } from "@/app/actions/visits";
 import { MedicineCard } from "@/components/medicine-card";
 import { MedicineForm } from "@/components/medicine-form";
-import { OwnAdvice } from "@/components/own-advice";
+import { OwnText } from "@/components/own-text";
 import { QuestionCards } from "@/components/question-cards";
 import { StepList } from "@/components/step-list";
 import { SummaryList } from "@/components/summary-list";
 import { Icon, primary, secondary, Section } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
+import { toBn } from "@/lib/bn";
 import { listCards } from "@/lib/cards";
+import { listCurrentMedicines } from "@/lib/doses";
 import { buildSummary } from "@/lib/summary";
 import { getVisit, listMedicines } from "@/lib/visits";
 
@@ -21,7 +23,7 @@ export default async function DoctorVisitPage({ params }: PageProps<"/visits/[id
   const visit = await getVisit(await requireUser(), id);
   if (!visit) notFound();
   if (visit.status === "done") redirect(`/visits/${id}`);
-  const [cards, medicines] = await Promise.all([listCards(), listMedicines(id)]);
+  const [cards, medicines, current] = await Promise.all([listCards(), listMedicines(id), listCurrentMedicines(visit.patientId)]);
   const active = cards.filter((card) => card.active);
 
   return (
@@ -34,8 +36,25 @@ export default async function DoctorVisitPage({ params }: PageProps<"/visits/[id
         <SummaryList lines={buildSummary(visit.intake, cards)} />
       </Section>
 
+      {current.length > 0 && (
+        <Section title="আগের ওষুধ, এখনো চলছে" icon="💊">
+          <ul className="divide-y-2 divide-ink/15 rounded-2xl border-2 border-ink bg-paper shadow-hard">
+            {current.map((medicine) => (
+              <li key={medicine.id} className="flex flex-wrap items-center justify-between gap-2 p-4 text-lg">
+                <span className="font-bold">{medicine.name}</span>
+                <span className={`rounded-full border-2 border-ink px-3 py-1 font-semibold ${medicine.takenBefore < medicine.dueBefore ? "bg-red-100" : "bg-mint"}`}>
+                  {medicine.dueBefore === 0 ? "আজ শুরু" : `${toBn(medicine.dueBefore)} বারের মধ্যে ${toBn(medicine.takenBefore)} বার খেয়েছেন`}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2">রোগী নিজে টিক দিয়েছেন, গতকাল পর্যন্ত।</p>
+        </Section>
+      )}
+
       <Section title="ছবি দেখিয়ে প্রশ্ন করুন" step="১">
-        <QuestionCards visitId={id} answers={visit.answers} questions={active.filter((card) => card.kind === "question")} />
+        <QuestionCards visitId={id} answers={visit.answers} questions={[...active.filter((card) => card.kind === "question"), ...visit.questions]} />
+        <OwnText visitId={id} kind="question" />
       </Section>
 
       <Section title="ওষুধ লিখুন" step="২">
@@ -68,7 +87,7 @@ export default async function DoctorVisitPage({ params }: PageProps<"/visits/[id
             );
           })}
         </div>
-        <OwnAdvice visitId={id} />
+        <OwnText visitId={id} kind="advice" />
         {visit.steps.length > 0 && (
           <div className="mt-4">
             <h3 className="mb-2 text-xl">রোগী এই পরামর্শ দেখছেন</h3>

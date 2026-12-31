@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { TodayDoses } from "@/components/today-doses";
 import { VisitList } from "@/components/visit-list";
 import { MedicineCard } from "@/components/medicine-card";
 import { Icon, Section } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { listCards } from "@/lib/cards";
+import { listCurrentMedicines } from "@/lib/doses";
 import { listMedicines, listVisits } from "@/lib/visits";
 
 export const metadata: Metadata = { title: "আমার ভিজিট" };
 
 export default async function PatientPage() {
   const user = await requireUser("patient");
-  const [visits, cards] = await Promise.all([listVisits(user), listCards()]);
+  const [visits, cards, current] = await Promise.all([listVisits(user), listCards(), listCurrentMedicines(user.id)]);
   const lastFinished = visits.find((visit) => visit.status === "done");
   const medicines = lastFinished ? await listMedicines(lastFinished.id) : [];
 
@@ -22,6 +24,10 @@ export default async function PatientPage() {
         ➕ নতুন সমস্যা জানান
         <Icon className="text-4xl">🤕 🤒 🤧 😵</Icon>
       </Link>
+      <Link href="/patient/card" className="mt-6 flex items-center gap-4 rounded-2xl border-2 border-ink bg-red-200 p-4 font-display text-2xl font-extrabold shadow-hard transition hover:bg-red-100 active:translate-1 active:shadow-none">
+        <Icon>🆘</Icon>জরুরি কার্ড
+      </Link>
+      {current.length > 0 && <Section title="আজকের ওষুধ খেয়ে চাপ দিন" icon="✅"><TodayDoses medicines={current} /></Section>}
       {medicines.length > 0 && (
         <Section title="আমার ওষুধ" icon="💊">
           <div className="grid gap-4 md:grid-cols-2">

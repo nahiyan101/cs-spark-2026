@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MedicineCard } from "@/components/medicine-card";
+import { PrintButton } from "@/components/print-button";
 import { StepList } from "@/components/step-list";
 import { SummaryList } from "@/components/summary-list";
 import { card, Icon, primary, secondary, Section } from "@/components/ui";
@@ -41,7 +42,10 @@ export default async function VisitPage({ params }: PageProps<"/visits/[id]">) {
           <div className="grid gap-4 md:grid-cols-2">
             {medicines.map((medicine) => <MedicineCard key={medicine.id} medicine={medicine} />)}
           </div>
-          <Link href={`/visits/${id}/check`} className={`${secondary} mt-4 print:hidden`}>🤔 বুঝেছি কিনা দেখি</Link>
+          <div className="mt-5 flex flex-wrap gap-4 print:hidden">
+            <Link href={`/visits/${id}/check`} className={secondary}>🤔 বুঝেছি কিনা দেখি</Link>
+            <PrintButton />
+          </div>
         </Section>
       )}
 

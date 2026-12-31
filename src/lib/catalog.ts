@@ -66,6 +66,14 @@ export const medicineForms: Option[] = [
   { id: "cream", label: "মলম", icon: "🧴" },
 ];
 
+/** 999 is the national emergency number of Bangladesh. */
+export const emergencyPhrases: Option[] = [
+  { id: "ambulance", label: "৯৯৯-এ ফোন করে অ্যাম্বুলেন্স ডাকুন", icon: "🚑" },
+  { id: "hospital", label: "আমাকে হাসপাতালে নিয়ে যান", icon: "🏥" },
+  { id: "write", label: "এখানে লিখে বলুন", icon: "✍️" },
+  { id: "family", label: "আমার পরিবারকে ফোন করুন", icon: "📞" },
+];
+
 export const amounts = [0.5, 1, 2, 3];
 
 export type CardKind = "symptom" | "alert" | "question" | "advice";

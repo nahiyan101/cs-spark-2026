@@ -4,7 +4,7 @@ import { doseText, type Medicine } from "@/lib/medicine";
 import { card, Icon } from "./ui";
 
 // Each time of day has its own colour: sunrise, bright sky, dark night.
-const timeColors: Record<string, string> = {
+export const timeColors: Record<string, string> = {
   morning: "bg-orange-200",
   noon: "bg-sky-200",
   night: "bg-ink text-white",

@@ -1,19 +1,31 @@
 import { query } from "./db";
 import { parseSteps, type Step } from "./steps";
 
-// The only place that talks to an AI service. It receives the advice text the
-// doctor typed and nothing else: no name, no symptoms, no medicines from the visit.
+// The only place that talks to an AI service. It receives the advice or
+// question the doctor typed and nothing else: no name, no symptoms, no medicines from the visit.
 
 const model = "gpt-4.1-mini";
 const limits = { perUser: 40, everyone: 200 }; // requests in 24 hours, to control the cost
 
-const instructions = `You rewrite a doctor's advice for a deaf patient in Bangladesh who reads only simple Bangla.
+export type TextKind = "advice" | "question";
+
+const reader = "a deaf patient in Bangladesh who reads only simple Bangla";
+const instructions: Record<TextKind, string> = {
+  advice: `You rewrite a doctor's advice for ${reader}.
 Return 1 to 5 short steps, one for each thing to do or avoid, at most 10 simple Bangla words each.
 - Write only in Bangla. Translate faithfully. Never add or change advice, medicines, doses or reasons.
 - Keep every number, duration, time and medicine name. "After 7 days" is "৭ দিন পর", "within 7 days" is "৭ দিনের মধ্যে".
 - Keep a condition and its action in the same step, such as "জ্বর বেশি হলে সাথে সাথে হাসপাতালে আসুন". Keep urgent words such as "immediately".
 - icon: one emoji that shows the action. If the step says not to do something, put 🚫 before it, such as 🚫🏊.
-If the text is not advice for a patient, return an empty list.`;
+If the text is not advice for a patient, return an empty list.`,
+  question: `You rewrite a doctor's question for ${reader}. The patient can only answer "yes", "no" or "I don't know".
+Return 1 to 3 short yes/no questions in Bangla, at most 8 simple words each, that together ask what the doctor asked.
+- Translate faithfully. Never add another topic, and never suggest an illness.
+- Keep every number and duration. Keep the order the doctor used.
+- icon: one or two emojis that show what is asked.
+- "Have you had surgery?" is "আপনার কি অপারেশন হয়েছে?".
+Return an empty list if the text is an instruction and not a question, or if "yes" or "no" cannot answer it, such as "what color" or "how many".`,
+};
 
 const string = { type: "string" };
 const answerFormat = {
@@ -53,8 +65,8 @@ export async function takeAiTurn(userId: string): Promise<boolean> {
   return rows.length > 0;
 }
 
-/** Turns the doctor's advice into short picture steps. Returns null when the AI cannot help. */
-export async function simplifyAdvice(userId: string, advice: string): Promise<Step[] | null> {
+/** Turns the doctor's text into short pictures with text. Returns null when the AI cannot help. */
+export async function simplify(kind: TextKind, userId: string, doctorText: string): Promise<Step[] | null> {
   const key = process.env.OPENAI_API_KEY;
   if (!key || !(await takeAiTurn(userId))) return null;
   try {
@@ -63,7 +75,7 @@ export async function simplifyAdvice(userId: string, advice: string): Promise<St
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         model,
-        messages: [{ role: "system", content: instructions }, { role: "user", content: advice }],
+        messages: [{ role: "system", content: instructions[kind] }, { role: "user", content: doctorText }],
         response_format: answerFormat,
         temperature: 0,
         max_completion_tokens: 400,
