@@ -3,19 +3,35 @@ import { addCard, addDoctor, resetDemo, setCardActive } from "@/app/actions/admi
 import { SimpleForm } from "@/components/simple-form";
 import { card, field, Icon, secondary, Section } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
+import { limits } from "@/lib/ai";
+import { toBn } from "@/lib/bn";
 import { listCards } from "@/lib/cards";
 import { cardKinds } from "@/lib/catalog";
+import { getTotals } from "@/lib/totals";
 import { listDoctors } from "@/lib/users";
 
 export const metadata: Metadata = { title: "অ্যাডমিন" };
 
 export default async function AdminPage() {
   await requireUser("admin");
-  const [cards, doctors] = await Promise.all([listCards(), listDoctors()]);
+  const [cards, doctors, totals] = await Promise.all([listCards(), listDoctors(), getTotals()]);
+  const tiles = [
+    { icon: "📋", value: toBn(totals.visits), label: "মোট ভিজিট" },
+    { icon: "🤔", value: `${toBn(totals.understood)} / ${toBn(totals.checked)}`, label: "যাচাই করা ওষুধ রোগী বুঝেছেন" },
+    { icon: "✨", value: `${toBn(totals.aiToday)} / ${toBn(limits.everyone)}`, label: "২৪ ঘণ্টায় AI ব্যবহার" },
+  ];
   return (
     <>
       <h1 className="text-4xl">⚙️ অ্যাডমিন</h1>
-      <p className="mt-2 text-lg">অ্যাডমিন ছবি আর ডাক্তারের অ্যাকাউন্ট সামলান। রোগীর কোনো তথ্য দেখতে পান না।</p>
+      <p className="mt-2 text-lg">অ্যাডমিন ছবি আর ডাক্তারের অ্যাকাউন্ট সামলান। রোগীর কোনো তথ্য দেখতে পান না, শুধু মোট সংখ্যা দেখেন।</p>
+      <ul className="mt-6 grid gap-4 sm:grid-cols-3">
+        {tiles.map((tile) => (
+          <li key={tile.label} className={`${card} p-4 shadow-hard`}>
+            <p className="flex items-center gap-3 font-display text-3xl font-extrabold"><Icon>{tile.icon}</Icon>{tile.value}</p>
+            <p className="mt-1 font-semibold">{tile.label}</p>
+          </li>
+        ))}
+      </ul>
 
       <div className="grid gap-x-8 md:grid-cols-2">
         <Section title="নতুন ছবি" icon="🖼️">

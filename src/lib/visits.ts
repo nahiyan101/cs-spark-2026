@@ -21,11 +21,13 @@ export type Visit = {
   steps: Step[];
   /** Questions the doctor wrote for this visit only. */
   questions: Option[];
+  /** The day of the next visit, such as 2027-01-07. */
+  returnOn: string | null;
   createdAt: Date;
 };
 
 const selectVisit = `
-  select v.id, v.code, v.status, v.intake, v.answers, v.advice, v.steps, v.questions,
+  select v.id, v.code, v.status, v.intake, v.answers, v.advice, v.steps, v.questions, v.return_on as "returnOn",
     v.patient_id as "patientId", p.name as "patientName",
     v.doctor_id as "doctorId", d.name as "doctorName", v.created_at as "createdAt"
   from visits v
@@ -85,6 +87,10 @@ export async function saveSteps(visitId: string, steps: Step[]): Promise<void> {
 
 export async function saveQuestions(visitId: string, questions: Option[]): Promise<void> {
   await query("update visits set questions = $2 where id = $1", [visitId, JSON.stringify(questions)]);
+}
+
+export async function saveReturnOn(visitId: string, day: string | null): Promise<void> {
+  await query("update visits set return_on = $2 where id = $1", [visitId, day]);
 }
 
 export async function finishVisit(visitId: string): Promise<void> {

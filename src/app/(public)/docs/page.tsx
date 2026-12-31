@@ -50,11 +50,12 @@ export default function DocsPage() {
           <li>At home, the patient taps pictures: where, what, how long, how much pain, and warnings such as allergies.</li>
           <li>The patient hands the phone to the doctor, or shows a 6-letter code that the doctor types on their own device.</li>
           <li>The doctor reads a short Bangla summary and asks yes/no questions with full-screen pictures. The doctor can also type a question, and AI turns it into short yes/no picture questions.</li>
+          <li>The patient can ask back. They tap a ready message such as &quot;How much will it cost?&quot;, or write their own, and it fills the screen. If the phone has a Bangla voice, it can also say the message aloud.</li>
           <li>The doctor writes medicines. The patient sees them as pictures: morning, noon, night, before or after food, how many days.</li>
-          <li>The doctor picks ready-made advice pictures, or types advice in their own words. AI turns that text into short, simple Bangla steps with pictures. The patient sees them only after the doctor approves them.</li>
-          <li>The app asks the patient when to take each medicine. If the answer is wrong, the doctor sees that and explains again.</li>
-          <li>The medicines and past visits stay on the patient&apos;s page, and can be printed. Each day the patient ticks the doses they took. At the next visit, the doctor sees how many were missed.</li>
-          <li>In an emergency, the patient opens a card that says they cannot hear, with their allergies and current medicines, and large requests such as &quot;call 999&quot;.</li>
+          <li>The doctor picks ready-made advice pictures, or types advice in their own words. AI turns that text into short, simple Bangla steps with pictures. The patient sees them only after the doctor approves them. The doctor can also choose the day of the next visit.</li>
+          <li>The app asks the patient when to take each medicine. If the answer is wrong, the doctor sees that and explains again. On phones that allow it, the result can also be felt as a vibration.</li>
+          <li>The medicines and past visits stay on the patient&apos;s page, and can be printed. Each day the patient ticks the doses they took. The page also shows the days left for each medicine and until the next visit. At the next visit, the doctor sees how many doses were missed.</li>
+          <li>In an emergency, the patient opens a card that says they cannot hear, with their blood group, allergies and current medicines, and large requests such as &quot;call 999&quot;.</li>
         </ol>
       </Block>
 
@@ -85,7 +86,7 @@ npm run test:e2e   # browser tests, after npm run build`}</code></pre>
 
       <Block title="5. Privacy and security">
         <ul className={list}>
-          <li>Only the patient and the doctor linked by code can open a visit. During an open visit, that doctor also sees the medicines the patient is still taking. The admin cannot see patient data.</li>
+          <li>Only the patient and the doctor linked by code can open a visit. During an open visit, that doctor also sees the medicines the patient is still taking. The admin cannot see patient data, only totals such as the number of visits.</li>
           <li>Every page and action checks the login on the server. A finished visit can no longer be edited.</li>
           <li>The AI service receives only the advice or question the doctor types. The app does not add the patient&apos;s name, symptoms or medicines. The API key stays on the server.</li>
           <li>Passwords are stored as salted scrypt hashes, and only the hash of a session token is stored. Ten wrong logins cause a 15-minute block.</li>
@@ -99,6 +100,8 @@ npm run test:e2e   # browser tests, after npm run build`}</code></pre>
           <li>It does not translate sign language. It does not replace an interpreter, especially for serious conversations.</li>
           <li>AI can make mistakes when it simplifies text. The app warns when a number is missing, but it cannot find every error, so the doctor must read each step before approving it.</li>
           <li>AI help stops after 40 requests per user or 200 in total in 24 hours, to control the cost. The doctor&apos;s own text is then shown as written.</li>
+          <li>The spoken messages use the browser&apos;s own Bangla voice. Some devices do not have one, and some browsers create the voice on their maker&apos;s server.</li>
+          <li>The patient chooses the blood group, so a hospital must still test it.</li>
           <li>Medicine ticks are entered by the patient, so they may be wrong. The app does not send reminders.</li>
           <li>The emergency card needs an internet connection and a login. It shows only what the patient and doctor entered, so it may be incomplete.</li>
           <li>No deaf person or doctor has tested it yet, so we do not know how well the pictures are understood.</li>

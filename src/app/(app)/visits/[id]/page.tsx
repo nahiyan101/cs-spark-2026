@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MedicineCard } from "@/components/medicine-card";
 import { PrintButton } from "@/components/print-button";
+import { ReturnDate } from "@/components/return-date";
 import { StepList } from "@/components/step-list";
 import { SummaryList } from "@/components/summary-list";
 import { card, Icon, primary, secondary, Section } from "@/components/ui";
@@ -49,9 +50,10 @@ export default async function VisitPage({ params }: PageProps<"/visits/[id]">) {
         </Section>
       )}
 
-      {visit.advice.length + visit.steps.length > 0 && (
+      {(visit.advice.length + visit.steps.length > 0 || visit.returnOn) && (
         <Section title="ডাক্তার যা করতে বলেছেন" icon="🩺">
           <div className="grid gap-3">
+            {visit.returnOn && <ReturnDate day={visit.returnOn} />}
             <StepList steps={visit.steps} />
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {visit.advice.map((adviceId) => {

@@ -34,11 +34,12 @@ Yellow always means the patient and green always means the doctor.
 
 ## What works
 
-- **Patient:** describes a problem by tapping pictures (body part, symptom, duration, pain, warnings), then hands over the phone or shows a 6-letter code. Sees medicines and advice as pictures afterwards, prints them, and ticks each dose taken today.
-- **Emergency card:** one tap shows "I cannot hear" with the patient's allergies and current medicines, and large requests such as "call 999 for an ambulance".
-- **Doctor:** reads a Bangla summary, asks full-screen picture questions, writes medicines and advice, and sees whether the patient understood each medicine and how many earlier doses were missed.
+- **Patient:** describes a problem by tapping pictures (body part, symptom, duration, pain, warnings), then hands over the phone or shows a 6-letter code. Sees medicines and advice as pictures afterwards, prints them, ticks each dose taken today, and sees the days left until the next visit.
+- **The patient asks back:** ready messages such as "How much will it cost?", or their own words, in large text. The phone can say them aloud if it has a Bangla voice.
+- **Emergency card:** one tap shows "I cannot hear" with the patient's blood group, allergies and current medicines, and large requests such as "call 999 for an ambulance".
+- **Doctor:** reads a Bangla summary, asks full-screen picture questions, writes medicines and advice, chooses the day of the next visit, and sees whether the patient understood each medicine and how many earlier doses were missed.
 - **AI help for the doctor:** typed advice becomes short picture steps, and a typed question becomes yes/no picture questions. The patient sees them only after the doctor approves.
-- **Admin:** manages the pictures and doctor accounts, and resets the demo. Cannot see patient data.
+- **Admin:** manages the pictures and doctor accounts, sees totals (visits, medicines understood, AI use), and resets the demo. Cannot see patient data.
 
 ## Demo accounts
 
@@ -85,7 +86,8 @@ The live site runs on Vercel with a Neon Postgres database, both in Singapore.
 | `src/lib/catalog.ts` | Every picture choice and its Bangla label |
 | `src/lib/summary.ts`, `medicine.ts`, `validation.ts` | Doctor summary, understanding check, input checks |
 | `src/lib/ai.ts`, `steps.ts` | The AI request with its daily limit, and checks on its answer |
-| `src/lib/doses.ts` | Current medicines and the daily ticks |
+| `src/lib/doses.ts`, `day.ts` | Current medicines, the daily ticks, and dates in Bangladesh time |
+| `src/lib/totals.ts` | Counts for the admin |
 | `src/lib/schema.ts`, `db.ts` | Tables, demo data, database connection |
 | `src/lib/users.ts`, `auth.ts`, `visits.ts`, `cards.ts` | Login, sessions, and all database queries |
 | `src/app/actions/` | Server actions: every change the browser can request |

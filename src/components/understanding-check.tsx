@@ -28,6 +28,14 @@ export function UnderstandingCheck({ medicines, visitId, backTo }: {
     window.scrollTo({ top: 0 });
   }, [index, result]);
 
+  function check() {
+    startTransition(async () => {
+      const answer = await checkMedicine(visitId, medicine.id, { times, food });
+      setResult(answer);
+      navigator.vibrate?.(answer.correct ? 200 : [300, 150, 300]); // felt, not heard; iPhones ignore it
+    });
+  }
+
   function clear() {
     setTimes([]);
     setFood("");
@@ -79,7 +87,7 @@ export function UnderstandingCheck({ medicines, visitId, backTo }: {
               type="button"
               className={primary}
               disabled={pending || times.length === 0 || !food}
-              onClick={() => startTransition(async () => setResult(await checkMedicine(visitId, medicine.id, { times, food })))}
+              onClick={check}
             >
               ✅ দেখুন ঠিক হলো কিনা
             </button>

@@ -1,4 +1,4 @@
-import { dayInDhaka } from "./day";
+import { dayInDhaka, daysBetween } from "./day";
 import { query } from "./db";
 import type { Medicine } from "./medicine";
 
@@ -8,9 +8,9 @@ export type CurrentMedicine = Medicine & {
   /** Doses ticked and doses due on the full days before today. */
   takenBefore: number;
   dueBefore: number;
+  /** Today counts too, so this is 1 on the last day. */
+  daysLeft: number;
 };
-
-const dayNumber = (day: string) => Date.parse(day) / 86_400_000;
 
 /** Medicines from finished visits whose number of days is not over yet. */
 export async function listCurrentMedicines(patientId: string, now = new Date()): Promise<CurrentMedicine[]> {
@@ -30,7 +30,7 @@ export async function listCurrentMedicines(patientId: string, now = new Date()):
   ]);
   const today = dayInDhaka(now);
   return medicines.flatMap(({ startedAt, ...medicine }) => {
-    const daysPassed = dayNumber(today) - dayNumber(dayInDhaka(startedAt));
+    const daysPassed = daysBetween(dayInDhaka(startedAt), today);
     if (daysPassed >= medicine.days) return [];
     const ticks = doses.filter((dose) => dose.medicineId === medicine.id);
     return [{
@@ -38,6 +38,7 @@ export async function listCurrentMedicines(patientId: string, now = new Date()):
       takenToday: ticks.filter((dose) => dose.day === today).map((dose) => dose.time),
       takenBefore: ticks.filter((dose) => dose.day !== today).length,
       dueBefore: daysPassed * medicine.times.length,
+      daysLeft: medicine.days - daysPassed,
     }];
   });
 }

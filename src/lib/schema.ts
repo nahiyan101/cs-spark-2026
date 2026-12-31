@@ -1,5 +1,5 @@
 import { defaultCards } from "./catalog";
-import { dayInDhaka } from "./day";
+import { dayAfter } from "./day";
 import { demoPassword, demoUsers, demoVisitCode } from "./demo";
 import { hashPassword } from "./password";
 
@@ -45,6 +45,8 @@ const tables = [
   // Added after the first release, so it also updates a database that already exists.
   `alter table visits add column if not exists steps jsonb not null default '[]'`,
   `alter table visits add column if not exists questions jsonb not null default '[]'`,
+  `alter table visits add column if not exists return_on text`,
+  `alter table users add column if not exists blood_group text`,
   `create index if not exists visits_patient on visits (patient_id, created_at desc)`,
   `create index if not exists visits_doctor on visits (doctor_id, created_at desc)`,
   `create table if not exists medicines (
@@ -124,6 +126,8 @@ export async function resetDemoData(run: Run): Promise<void> {
     { "question-eat": "yes", "question-sleep": "no" },
     ["advice-rest", "advice-water"], 2,
   );
+  await run("update visits set return_on = $1 where id = 'demo-visit-done'", [dayAfter(5)]);
+  await run("update users set blood_group = 'B+' where id = $1", [patient.id]);
   await addVisit(
     "demo-visit-open", demoVisitCode, null, "open",
     { bodyPartIds: ["belly"], symptomIds: ["symptom-pain", "symptom-vomit"], alertIds: ["alert-drug-allergy"], durationId: "days", pain: 3, note: "" },
@@ -147,7 +151,6 @@ export async function resetDemoData(run: Run): Promise<void> {
     ["demo-medicine-2", 2, ["morning", "noon", "night"]], ["demo-medicine-2", 1, ["morning", "night"]],
   ] as const;
   for (const [id, daysAgo, times] of dosesTaken) {
-    const day = dayInDhaka(new Date(Date.now() - daysAgo * 86_400_000));
-    for (const time of times) await run("insert into doses (medicine_id, day, time) values ($1, $2, $3)", [id, day, time]);
+    for (const time of times) await run("insert into doses (medicine_id, day, time) values ($1, $2, $3)", [id, dayAfter(-daysAgo), time]);
   }
 }

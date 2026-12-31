@@ -1,13 +1,15 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { simplify, takeAiTurn } from "@/lib/ai";
 import { addCard, listCards, setCardActive } from "@/lib/cards";
+import { dayAfter, daysBetween } from "@/lib/day";
 import { query, transaction } from "@/lib/db";
 import { listCurrentMedicines, toggleDose } from "@/lib/doses";
 import { demoPassword, demoVisitCode } from "@/lib/demo";
 import { resetDemoData, setupDatabase } from "@/lib/schema";
-import { checkLogin, createSession, createUser, deleteSession, findSessionUser, type User } from "@/lib/users";
+import { getTotals } from "@/lib/totals";
+import { checkLogin, createSession, createUser, deleteSession, findSessionUser, getBloodGroup, saveBloodGroup, type User } from "@/lib/users";
 import {
-  addMedicine, claimVisit, createVisit, finishVisit, getVisit, listMedicines, listVisits, saveAnswer, saveUnderstood,
+  addMedicine, claimVisit, createVisit, finishVisit, getVisit, listMedicines, listVisits, saveAnswer, saveReturnOn, saveUnderstood,
 } from "@/lib/visits";
 
 async function login(email: string, password = demoPassword): Promise<User> {
@@ -173,7 +175,8 @@ describe("AI help", () => {
 });
 
 test("a database from the first release is updated and keeps its visits", async () => {
-  await query("alter table visits drop column steps, drop column questions");
+  await query("alter table visits drop column steps, drop column questions, drop column return_on");
+  await query("alter table users drop column blood_group");
   await query("drop table ai_uses, doses");
   await transaction(setupDatabase);
   const visits = await listVisits(await login("patient@demo.test"));
@@ -186,7 +189,7 @@ describe("today's medicines", () => {
 
   test("counts the days before today and shows a missed dose", async () => {
     const [tablet, syrup] = await listCurrentMedicines("demo-patient");
-    expect(tablet).toMatchObject({ dueBefore: 4, takenBefore: 3, takenToday: [] });
+    expect(tablet).toMatchObject({ dueBefore: 4, takenBefore: 3, takenToday: [], daysLeft: 3 });
     expect(syrup).toMatchObject({ dueBefore: 6, takenBefore: 5, takenToday: [] });
   });
 
@@ -207,4 +210,21 @@ describe("today's medicines", () => {
     await toggleDose("demo-patient", "demo-medicine-1", "morning");
     expect(await today()).toEqual([]);
   });
+});
+
+test("keeps the next visit day and the blood group", async () => {
+  await saveReturnOn("demo-visit-open", dayAfter(7));
+  const visit = await getVisit(await login("patient@demo.test"), "demo-visit-open");
+  expect(visit?.returnOn).toBe(dayAfter(7));
+  expect(daysBetween(dayAfter(0), visit!.returnOn!)).toBe(7);
+  await saveReturnOn("demo-visit-open", null);
+  expect(await getBloodGroup("demo-patient")).toBe("B+");
+  await saveBloodGroup("demo-patient", "O-");
+  expect(await getBloodGroup("demo-patient")).toBe("O-");
+});
+
+test("the admin totals are only counts", async () => {
+  await transaction(resetDemoData);
+  await query("delete from ai_uses");
+  expect(await getTotals()).toEqual({ visits: 2, checked: 1, understood: 1, aiToday: 0 });
 });

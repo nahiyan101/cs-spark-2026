@@ -5,7 +5,7 @@ import { parseSteps, type Step } from "./steps";
 // question the doctor typed and nothing else: no name, no symptoms, no medicines from the visit.
 
 const model = "gpt-4.1-mini";
-const limits = { perUser: 40, everyone: 200 }; // requests in 24 hours, to control the cost
+export const limits = { perUser: 40, everyone: 200 }; // requests in 24 hours, to control the cost
 
 export type TextKind = "advice" | "question";
 

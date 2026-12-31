@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { clearSteps, finishVisit, removeMedicine, toggleAdvice } from "@/app/actions/visits";
+import { clearSteps, finishVisit, removeMedicine, toggleAdvice, toggleReturn } from "@/app/actions/visits";
 import { MedicineCard } from "@/components/medicine-card";
 import { MedicineForm } from "@/components/medicine-form";
 import { OwnText } from "@/components/own-text";
@@ -11,6 +11,8 @@ import { Icon, primary, secondary, Section } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { toBn } from "@/lib/bn";
 import { listCards } from "@/lib/cards";
+import { returnDays } from "@/lib/catalog";
+import { dayAfter } from "@/lib/day";
 import { listCurrentMedicines } from "@/lib/doses";
 import { buildSummary } from "@/lib/summary";
 import { getVisit, listMedicines } from "@/lib/visits";
@@ -83,6 +85,17 @@ export default async function DoctorVisitPage({ params }: PageProps<"/visits/[id
                 <button aria-pressed={chosen} className={`flex min-h-16 w-full items-center gap-3 rounded-2xl border-2 border-ink p-3 text-left text-lg font-semibold transition ${chosen ? "translate-1 bg-mint" : "bg-paper shadow-hard hover:bg-white"}`}>
                   <Icon className="text-3xl">{card.icon}</Icon>{card.label}
                 </button>
+              </form>
+            );
+          })}
+        </div>
+        <h3 className="mb-3 mt-6 text-xl">📅 আবার কবে আসবেন?</h3>
+        <div className="flex flex-wrap gap-3">
+          {returnDays.map((days) => {
+            const chosen = visit.returnOn === dayAfter(days);
+            return (
+              <form key={days} action={toggleReturn.bind(null, id, days)}>
+                <button aria-pressed={chosen} className={`min-h-12 rounded-full border-2 border-ink px-5 text-lg font-semibold ${chosen ? "bg-mint" : "bg-paper hover:bg-white"}`}>{toBn(days)} দিন পর</button>
               </form>
             );
           })}

@@ -74,6 +74,23 @@ export const emergencyPhrases: Option[] = [
   { id: "family", label: "আমার পরিবারকে ফোন করুন", icon: "📞" },
 ];
 
+/** What a patient may want to ask or tell during a visit. */
+export const patientPhrases: Option[] = [
+  { id: "again", label: "আবার বুঝিয়ে দিন", icon: "🔁" },
+  { id: "write", label: "লিখে দিন", icon: "✍️" },
+  { id: "what", label: "আমার কী হয়েছে?", icon: "🤔" },
+  { id: "when", label: "কতদিনে ভালো হব?", icon: "⏳" },
+  { id: "cost", label: "কত খরচ হবে?", icon: "💰" },
+  { id: "test", label: "পরীক্ষা কোথায় করাব?", icon: "🧪" },
+  { id: "stop", label: "ব্যথা লাগছে, থামুন", icon: "✋" },
+  { id: "toilet", label: "টয়লেট কোথায়?", icon: "🚻" },
+];
+
+export const bloodGroups = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
+
+/** Choices for the next visit, in days from today. */
+export const returnDays = [3, 7, 14, 30];
+
 export const amounts = [0.5, 1, 2, 3];
 
 export type CardKind = "symptom" | "alert" | "question" | "advice";

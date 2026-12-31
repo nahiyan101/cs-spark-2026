@@ -7,7 +7,8 @@ import { simplify, type TextKind } from "@/lib/ai";
 import { requireUser } from "@/lib/auth";
 import { toBn } from "@/lib/bn";
 import { listCards } from "@/lib/cards";
-import { questionAnswers } from "@/lib/catalog";
+import { questionAnswers, returnDays } from "@/lib/catalog";
+import { dayAfter } from "@/lib/day";
 import { checkAnswer } from "@/lib/medicine";
 import { maxQuestions, maxSteps, maxTextLength, missingNumbers, parseSteps, type Step } from "@/lib/steps";
 import { cleanText, parseIntake, parseMedicine } from "@/lib/validation";
@@ -119,6 +120,15 @@ export async function saveSteps(visitId: string, input: unknown): Promise<FormSt
 export async function clearSteps(visitId: string): Promise<void> {
   await requireOpenVisit(visitId);
   await visits.saveSteps(visitId, []);
+  refresh(visitId);
+}
+
+/** Sets the next visit. Choosing the same day again removes it. */
+export async function toggleReturn(visitId: string, days: number): Promise<void> {
+  const visit = await requireOpenVisit(visitId);
+  if (!returnDays.includes(days)) return;
+  const day = dayAfter(days);
+  await visits.saveReturnOn(visitId, visit.returnOn === day ? null : day);
   refresh(visitId);
 }
 

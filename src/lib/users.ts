@@ -19,6 +19,15 @@ export async function createUser(role: Role, name: string, email: string, passwo
   return rows.length === 1;
 }
 
+export async function getBloodGroup(userId: string): Promise<string | null> {
+  const [user] = await query<{ bloodGroup: string | null }>('select blood_group as "bloodGroup" from users where id = $1', [userId]);
+  return user?.bloodGroup ?? null;
+}
+
+export async function saveBloodGroup(userId: string, bloodGroup: string): Promise<void> {
+  await query("update users set blood_group = $2 where id = $1", [userId, bloodGroup]);
+}
+
 export function listDoctors(): Promise<User[]> {
   return query<User>("select id, name, email, role from users where role = 'doctor' order by name");
 }

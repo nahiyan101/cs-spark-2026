@@ -1,4 +1,5 @@
 import { tickDose } from "@/app/actions/patient";
+import { toBn } from "@/lib/bn";
 import { doseTimes, findOption, foodOptions, medicineForms } from "@/lib/catalog";
 import type { CurrentMedicine } from "@/lib/doses";
 import { doseText } from "@/lib/medicine";
@@ -27,6 +28,7 @@ export function TodayDoses({ medicines }: { medicines: CurrentMedicine[] }) {
                         <span className="flex-1">
                           <span className="block text-lg">{medicine.name}</span>
                           <span className="block font-normal">{doseText(medicine.form, medicine.amount)}, {findOption(foodOptions, medicine.food)?.label}</span>
+                          <span className="block font-normal">{medicine.daysLeft === 1 ? "আজ শেষ দিন" : `আর ${toBn(medicine.daysLeft)} দিন`}</span>
                         </span>
                         <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full border-2 border-ink bg-paper text-xl">{taken ? "✓" : ""}</span>
                       </button>
