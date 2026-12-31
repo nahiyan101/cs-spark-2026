@@ -1,7 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const port = process.env.E2E_PORT ?? "3100";
-const url = `http://localhost:${port}`;
+// Set E2E_URL to test a deployed site instead of starting a local server.
+const url = process.env.E2E_URL ?? `http://localhost:${port}`;
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -19,7 +20,7 @@ export default defineConfig({
     { name: "phone", use: { ...devices["Pixel 7"] } },
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
   ],
-  webServer: {
+  webServer: process.env.E2E_URL ? undefined : {
     command: `npx next start -H localhost -p ${port}`,
     url,
     timeout: 60_000,

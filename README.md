@@ -1,5 +1,7 @@
 # ছবিকথা (ChobiKotha, working title)
 
+**Live site:** https://cs-spark-2026.vercel.app (documentation at [/docs](https://cs-spark-2026.vercel.app/docs))
+
 Entry for the SEU CS Spark 2026 hackathon, online preliminary round (30-31 December 2026).
 
 **Domain B: SDG 10, Reduced Inequalities. UN Target 10.2.**
@@ -45,6 +47,8 @@ npx playwright install chromium   # once; or set PW_CHANNEL=msedge / chrome
 npm run build
 npm run test:e2e   # full visit in a browser at phone and desktop size, with accessibility checks
 ```
+
+The live site runs on Vercel with a Neon Postgres database, both in Singapore.
 
 ## Code map
 
