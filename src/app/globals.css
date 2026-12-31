@@ -2,10 +2,38 @@
 
 @theme inline {
   --font-sans: var(--font-bengali), system-ui, sans-serif;
+  --font-display: var(--font-heading), var(--font-bengali), sans-serif;
+}
+
+/* The patient's words are always yellow (sun), the doctor's are always green (mint). */
+@theme {
+  --color-ink: #16323f;
+  --color-page: #d3e8f3;
+  --color-paper: #fffcf3;
+  --color-sun: #ffc83d;
+  --color-mint: #8edbc4;
+  --shadow-hard: 4px 4px 0 0 var(--color-ink);
+  --shadow-big: 8px 8px 0 0 var(--color-ink);
+}
+
+h1, h2, h3 {
+  font-family: var(--font-heading), var(--font-bengali), sans-serif;
+  font-weight: 800;
+  line-height: 1.3;
 }
 
 /* Clear focus ring for keyboard users on every interactive element. */
 :focus-visible {
   outline: 3px solid #0f766e;
   outline-offset: 3px;
+}
+
+/* The home page conversation appears one bubble at a time, unless the visitor prefers less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .pop {
+    animation: pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+  @keyframes pop {
+    from { transform: translateY(1rem) scale(0.94); }
+  }
 }

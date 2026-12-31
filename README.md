@@ -78,8 +78,8 @@ The full list is on the `/docs` page. The main ones: no deaf person or doctor ha
 | pg | 8.23.1 | Connection to a Postgres server |
 | PGlite | 0.6.4 | Postgres inside Node for local use and tests |
 | TypeScript, ESLint, Vitest, Playwright, axe-core | see `package-lock.json` | Development and testing |
-| Noto Sans Bengali (Google Fonts, OFL) | - | Bangla font |
-| Emoji | - | Pictures, drawn by the visitor's device. The body drawing was made for this project |
+| Noto Sans Bengali, Baloo Da 2 (Google Fonts, OFL) | - | Bangla fonts |
+| Emoji | - | Pictures, drawn by the visitor's device. The body drawing and the logo were made for this project |
 
 - **Generative AI, Claude Code (Anthropic):** researched and compared ideas, and wrote the code, tests and documentation.
 - **Team:** chose the problem and the idea, questioned and rejected earlier ideas, and decided the scope.

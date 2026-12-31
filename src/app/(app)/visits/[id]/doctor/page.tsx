@@ -26,25 +26,25 @@ export default async function DoctorVisitPage({ params }: PageProps<"/visits/[id
 
   return (
     <>
-      <p className="font-semibold text-teal-800">🩺 ডাক্তারের পর্দা</p>
-      <h1 className="mt-1 text-3xl font-bold">{visit.patientName}</h1>
-      <p className="mt-2 rounded-xl bg-amber-50 p-3 text-lg">🧏 রোগী কানে শোনেন না। সামনে তাকিয়ে কথা বলুন, আর নিচের ছবিগুলো দেখান।</p>
+      <p className="w-fit rounded-full border-2 border-ink bg-mint px-4 py-1 font-semibold">🩺 ডাক্তারের পর্দা</p>
+      <h1 className="mt-2 text-4xl">{visit.patientName}</h1>
+      <p className="mt-3 rounded-2xl border-2 border-ink bg-sun p-4 text-lg font-semibold">🧏 রোগী কানে শোনেন না। সামনে তাকিয়ে কথা বলুন, আর নিচের ছবিগুলো দেখান।</p>
 
       <Section title="রোগী যা জানিয়েছেন">
         <SummaryList lines={buildSummary(visit.intake, cards)} />
       </Section>
 
-      <Section title="১. ছবি দেখিয়ে প্রশ্ন করুন" icon="❓">
+      <Section title="ছবি দেখিয়ে প্রশ্ন করুন" step="১">
         <QuestionCards visitId={id} answers={visit.answers} questions={active.filter((card) => card.kind === "question")} />
       </Section>
 
-      <Section title="২. ওষুধ লিখুন" icon="💊">
+      <Section title="ওষুধ লিখুন" step="২">
         <MedicineForm visitId={id} />
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           {medicines.map((medicine) => (
             <div key={medicine.id}>
               <MedicineCard medicine={medicine} />
-              <div className="mt-1 flex items-center justify-between">
+              <div className="mt-3 flex items-center justify-between">
                 <span className="font-semibold">{checkStatus(medicine.understood)}</span>
                 <form action={removeMedicine.bind(null, id, medicine.id)}>
                   <button aria-label={`${medicine.name} মুছুন`} className="min-h-11 px-2 font-semibold text-red-700 underline">মুছুন</button>
@@ -55,13 +55,13 @@ export default async function DoctorVisitPage({ params }: PageProps<"/visits/[id
         </div>
       </Section>
 
-      <Section title="৩. কী করতে হবে" icon="👉">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <Section title="কী করতে হবে" step="৩">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
           {active.filter((card) => card.kind === "advice").map((card) => {
             const chosen = visit.advice.includes(card.id);
             return (
               <form key={card.id} action={toggleAdvice.bind(null, id, card.id)}>
-                <button aria-pressed={chosen} className={`flex min-h-16 w-full items-center gap-3 rounded-xl border-4 p-3 text-left text-lg font-semibold ${chosen ? "border-teal-700 bg-teal-50" : "border-slate-200"}`}>
+                <button aria-pressed={chosen} className={`flex min-h-16 w-full items-center gap-3 rounded-2xl border-2 border-ink p-3 text-left text-lg font-semibold transition ${chosen ? "translate-1 bg-mint" : "bg-paper shadow-hard hover:bg-white"}`}>
                   <Icon className="text-3xl">{card.icon}</Icon>{card.label}
                 </button>
               </form>
@@ -71,7 +71,7 @@ export default async function DoctorVisitPage({ params }: PageProps<"/visits/[id
         <OwnAdvice visitId={id} />
         {visit.steps.length > 0 && (
           <div className="mt-4">
-            <h3 className="mb-2 text-xl font-bold">রোগী এই পরামর্শ দেখছেন</h3>
+            <h3 className="mb-2 text-xl">রোগী এই পরামর্শ দেখছেন</h3>
             <StepList steps={visit.steps} />
             <form action={clearSteps.bind(null, id)}>
               <button className="min-h-11 px-2 font-semibold text-red-700 underline">এই পরামর্শগুলো মুছুন</button>
@@ -80,7 +80,7 @@ export default async function DoctorVisitPage({ params }: PageProps<"/visits/[id
         )}
       </Section>
 
-      <Section title="৪. রোগী বুঝেছেন কিনা দেখুন" icon="🤔">
+      <Section title="রোগী বুঝেছেন কিনা দেখুন" step="৪">
         <div className="flex flex-wrap gap-3">
           {medicines.length > 0 && <Link href={`/visits/${id}/check`} className={secondary}>রোগীকে দিয়ে যাচাই করান</Link>}
           <form action={finishVisit.bind(null, id)}>

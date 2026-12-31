@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { MedicineCard } from "@/components/medicine-card";
 import { StepList } from "@/components/step-list";
 import { SummaryList } from "@/components/summary-list";
-import { Icon, primary, secondary, Section } from "@/components/ui";
+import { card, Icon, primary, secondary, Section } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { formatDate } from "@/lib/bn";
 import { listCards } from "@/lib/cards";
@@ -20,18 +20,18 @@ export default async function VisitPage({ params }: PageProps<"/visits/[id]">) {
 
   return (
     <>
-      <h1 className="text-3xl font-bold">{open ? "🟡 ভিজিট চলছে" : "✅ ভিজিট শেষ"}</h1>
-      <p className="mt-1 text-lg text-slate-700">{formatDate(visit.createdAt)}{visit.doctorName && ` · ${visit.doctorName}`}</p>
+      <h1 className="text-4xl">{open ? "🟡 ভিজিট চলছে" : "✅ ভিজিট শেষ"}</h1>
+      <p className="mt-1 text-lg">{formatDate(visit.createdAt)}{visit.doctorName && ` · ${visit.doctorName}`}</p>
 
       {open && (
-        <div className="mt-6 grid gap-4 rounded-2xl bg-teal-50 p-5 md:grid-cols-2">
+        <div className={`${card} mt-6 grid gap-6 p-6 shadow-hard md:grid-cols-2`}>
           <div>
-            <h2 className="text-xl font-bold">📱➡️🩺 ফোনটা ডাক্তারকে দিন</h2>
+            <h2 className="text-xl">📱➡️🩺 ফোনটা ডাক্তারকে দিন</h2>
             <Link href={`/visits/${id}/doctor`} className={`${primary} mt-3 w-full`}>ডাক্তারের পর্দা খুলুন</Link>
           </div>
           <div>
-            <h2 className="text-xl font-bold">অথবা এই কোড দেখান</h2>
-            <p className="mt-3 font-mono text-4xl font-bold tracking-widest">{visit.code}</p>
+            <h2 className="text-xl">অথবা এই কোড দেখান</h2>
+            <p className="mt-3 w-fit rounded-xl border-2 border-dashed border-ink bg-sun px-5 py-1 font-mono text-4xl font-bold tracking-widest">{visit.code}</p>
           </div>
         </div>
       )}
@@ -53,7 +53,7 @@ export default async function VisitPage({ params }: PageProps<"/visits/[id]">) {
               {visit.advice.map((adviceId) => {
                 const card = findOption(cards, adviceId);
                 return card && (
-                  <li key={adviceId} className="rounded-2xl border-2 border-slate-300 p-4 text-center text-lg font-semibold">
+                  <li key={adviceId} className={`${card} p-4 text-center text-lg font-semibold`}>
                     <Icon className="mb-2 block text-5xl">{card.icon}</Icon>{card.label}
                   </li>
                 );

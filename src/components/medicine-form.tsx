@@ -4,12 +4,12 @@ import { useActionState } from "react";
 import { addMedicine } from "@/app/actions/visits";
 import { toBn } from "@/lib/bn";
 import { amounts, doseTimes, foodOptions, medicineForms } from "@/lib/catalog";
-import { field, Icon, Message, primary } from "./ui";
+import { card, field, Icon, Message, primary } from "./ui";
 
 export function MedicineForm({ visitId }: { visitId: string }) {
   const [state, action, pending] = useActionState(addMedicine.bind(null, visitId), undefined);
   return (
-    <form action={action} className="grid gap-4 rounded-2xl bg-slate-100 p-4 sm:grid-cols-2">
+    <form action={action} className={`${card} grid gap-4 p-5 shadow-hard sm:grid-cols-2`}>
       <label className="font-semibold sm:col-span-2">
         ওষুধের নাম
         <input name="name" required maxLength={80} autoComplete="off" className={field} />
@@ -30,7 +30,7 @@ export function MedicineForm({ visitId }: { visitId: string }) {
         <legend className="font-semibold">কখন</legend>
         <div className="mt-1 grid grid-cols-3 gap-2">
           {doseTimes.map((time) => (
-            <label key={time.id} className="flex min-h-14 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl sm:flex-row border-2 border-slate-400 bg-white p-2 text-lg font-semibold has-checked:border-teal-700 has-checked:bg-teal-50">
+            <label key={time.id} className="flex min-h-14 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-ink bg-white p-2 text-lg font-semibold has-checked:bg-mint sm:flex-row">
               <input type="checkbox" name="times" value={time.id} className="size-5 accent-teal-700" />
               <Icon className="text-2xl">{time.icon}</Icon>
               {time.label}

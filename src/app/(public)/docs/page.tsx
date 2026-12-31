@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { card } from "@/components/ui";
 import { demoPassword, demoUsers, demoVisitCode } from "@/lib/demo";
 import { site } from "@/lib/site";
 
@@ -11,26 +12,26 @@ const libraries = [
   ["pg 8.23.1", "Connects to the Postgres server"],
   ["PGlite 0.6.4", "Postgres inside Node, for local development and tests"],
   ["TypeScript, ESLint, Vitest, Playwright, axe-core", "Development and testing only"],
-  ["Noto Sans Bengali (Google Fonts, OFL)", "Bangla font, served from this site"],
-  ["Emoji", "All pictures are emoji drawn by the visitor's own device. The body drawing was made for this project."],
+  ["Noto Sans Bengali and Baloo Da 2 (Google Fonts, OFL)", "Bangla fonts, served from this site"],
+  ["Emoji", "All pictures are emoji drawn by the visitor's own device. The body drawing and the logo were made for this project."],
 ];
 
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mt-10">
-      <h2 className="mb-3 text-2xl font-bold">{title}</h2>
-      <div className="space-y-3 text-lg text-slate-800">{children}</div>
+      <h2 className="mb-3 text-2xl">{title}</h2>
+      <div className="space-y-3 text-lg">{children}</div>
     </section>
   );
 }
 
 const list = "list-disc space-y-2 pl-6";
-const cell = "border border-slate-300 p-3 text-left align-top";
+const cell = "border-2 border-ink p-3 text-left align-top";
 
 export default function DocsPage() {
   return (
-    <article lang="en">
-      <h1 className="text-4xl font-bold text-teal-800">Documentation</h1>
+    <article lang="en" className={`${card} p-6 shadow-hard sm:p-10`}>
+      <h1 className="text-5xl">Documentation</h1>
 
       <Block title="1. Overview">
         <p>
@@ -57,7 +58,7 @@ export default function DocsPage() {
       </Block>
 
       <Block title="3. Demo accounts">
-        <p>All accounts are fictional. The password for each is <code className="rounded bg-slate-100 px-2">{demoPassword}</code>. The login page also has one-tap buttons.</p>
+        <p>All accounts are fictional. The password for each is <code className="rounded bg-sun px-2">{demoPassword}</code>. The login page also has one-tap buttons.</p>
         <table className="w-full border-collapse">
           <thead><tr><th scope="col" className={cell}>Role</th><th scope="col" className={cell}>Email</th></tr></thead>
           <tbody>
@@ -66,12 +67,12 @@ export default function DocsPage() {
             ))}
           </tbody>
         </table>
-        <p>To try the doctor role, log in as the doctor and enter the code <code className="rounded bg-slate-100 px-2">{demoVisitCode}</code>. If someone has already finished that visit, log in as admin and press the reset button at the bottom of the page.</p>
+        <p>To try the doctor role, log in as the doctor and enter the code <code className="rounded bg-sun px-2">{demoVisitCode}</code>. If someone has already finished that visit, log in as admin and press the reset button at the bottom of the page.</p>
       </Block>
 
       <Block title="4. Setup">
         <p>Needs Node.js 22 or newer. No database installation is needed: without a <code>DATABASE_URL</code>, the app creates a local one in the <code>.data</code> folder.</p>
-        <pre tabIndex={0} className="overflow-x-auto rounded-xl bg-slate-900 p-4 text-base text-white"><code>{`npm install
+        <pre tabIndex={0} className="overflow-x-auto rounded-xl bg-ink p-4 text-base text-white"><code>{`npm install
 npm run build
 npm start          # http://localhost:3000
 

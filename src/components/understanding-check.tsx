@@ -33,7 +33,7 @@ export function UnderstandingCheck({ medicines, visitId, backTo }: {
     return (
       <div className="py-10 text-center">
         <Icon className="block text-8xl">👍</Icon>
-        <h1 className="mt-6 text-3xl font-bold">সব ওষুধ বুঝেছেন!</h1>
+        <h1 className="mt-6 text-4xl">সব ওষুধ বুঝেছেন!</h1>
         <Link href={backTo} className={`${primary} mt-8`}>শেষ</Link>
       </div>
     );
@@ -41,19 +41,19 @@ export function UnderstandingCheck({ medicines, visitId, backTo }: {
 
   return (
     <div>
-      <p className="font-semibold text-slate-600">ওষুধ {toBn(index + 1)} / {toBn(medicines.length)}</p>
-      <h1 className="mt-3 flex items-center gap-3 text-3xl font-bold">
+      <p className="font-semibold">ওষুধ {toBn(index + 1)} / {toBn(medicines.length)}</p>
+      <h1 className="mt-3 flex items-center gap-3 text-3xl">
         <Icon>{findOption(medicineForms, medicine.form)?.icon}</Icon>
         {medicine.name}
       </h1>
 
       {result ? (
         <div role="status" className="mt-6">
-          <p className={`flex items-center gap-4 rounded-2xl p-5 text-2xl font-bold ${result.correct ? "bg-teal-50 text-teal-900" : "bg-red-50 text-red-900"}`}>
+          <p className={`flex items-center gap-4 rounded-2xl border-2 border-ink p-5 text-2xl font-bold shadow-hard ${result.correct ? "bg-mint" : "bg-red-200"}`}>
             <Icon className="text-6xl">{result.correct ? "✅" : "❌"}</Icon>
             {result.correct ? "ঠিক বলেছেন!" : "ঠিক হয়নি। নিচেরটা দেখুন, ডাক্তারকে আবার বোঝাতে বলুন।"}
           </p>
-          {!result.correct && <div className="mt-5"><h2 className="mb-2 text-xl font-bold">সঠিক নিয়ম</h2><MedicineCard medicine={medicine} /></div>}
+          {!result.correct && <div className="mt-5"><h2 className="mb-2 text-xl">সঠিক নিয়ম</h2><MedicineCard medicine={medicine} /></div>}
           <div className="mt-6 flex flex-wrap justify-between gap-3">
             <Link href={backTo} className={secondary}>↩️ ফিরে যান</Link>
             {result.correct ? (
@@ -65,9 +65,9 @@ export function UnderstandingCheck({ medicines, visitId, backTo }: {
         </div>
       ) : (
         <>
-          <h2 className="mb-3 mt-6 text-2xl font-bold">কখন খাবেন বা লাগাবেন?</h2>
+          <h2 className="mb-3 mt-6 text-2xl">কখন খাবেন বা লাগাবেন?</h2>
           <PickGrid label="কখন" options={doseTimes} selected={times} onPick={(id) => setTimes(toggle(times, id))} />
-          <h2 className="mb-3 mt-6 text-2xl font-bold">খাবারের আগে না পরে?</h2>
+          <h2 className="mb-3 mt-6 text-2xl">খাবারের আগে না পরে?</h2>
           <PickGrid label="খাবারের আগে না পরে" options={foodOptions} selected={[food]} onPick={setFood} />
           <div className="mt-6 flex justify-end">
             <button

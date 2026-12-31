@@ -56,13 +56,13 @@ export function IntakeWizard({ cards }: { cards: Card[] }) {
 
   return (
     <div>
-      <p className="font-semibold text-slate-600">ধাপ {toBn(step + 1)} / {toBn(steps.length)}</p>
+      <p className="font-semibold">ধাপ {toBn(step + 1)} / {toBn(steps.length)}</p>
       <div aria-hidden="true" className="mt-2 flex gap-1">
         {steps.map((item, index) => (
-          <span key={item.title} className={`h-2 flex-1 rounded-full ${index <= step ? "bg-teal-700" : "bg-slate-200"}`} />
+          <span key={item.title} className={`h-4 flex-1 rounded-full border-2 border-ink ${index <= step ? "bg-sun" : "bg-paper"}`} />
         ))}
       </div>
-      <h1 ref={heading} tabIndex={-1} className="mt-5 flex items-center gap-3 text-3xl font-bold outline-none">
+      <h1 ref={heading} tabIndex={-1} className="mt-5 flex items-center gap-3 text-3xl outline-none">
         <Icon>{steps[step].icon}</Icon>
         {steps[step].title}
       </h1>
@@ -70,7 +70,7 @@ export function IntakeWizard({ cards }: { cards: Card[] }) {
       <div className="mt-6">
         {step === 0 && (
           <div className="grid items-start gap-6 md:grid-cols-[auto_1fr]">
-            <BodyMap className="mx-auto h-[26rem]" selected={intake.bodyPartIds} onPick={(id) => change({ bodyPartIds: toggle(intake.bodyPartIds, id) })} />
+            <BodyMap className="mx-auto h-[28rem] rounded-2xl border-2 border-ink bg-white p-5 shadow-hard" selected={intake.bodyPartIds} onPick={(id) => change({ bodyPartIds: toggle(intake.bodyPartIds, id) })} />
             <PickGrid label={steps[0].title} options={bodyParts} selected={intake.bodyPartIds} onPick={(id) => change({ bodyPartIds: toggle(intake.bodyPartIds, id) })} />
           </div>
         )}
@@ -97,7 +97,7 @@ export function IntakeWizard({ cards }: { cards: Card[] }) {
         )}
       </div>
 
-      <div className="sticky bottom-0 mt-6 border-t border-slate-200 bg-white py-4">
+      <div className="sticky bottom-0 mt-6 border-t-2 border-ink bg-page py-4">
         <Message state={error ? { error } : undefined} />
         <div className="flex justify-between gap-3">
           <button type="button" className={secondary} disabled={step === 0 || pending} onClick={() => goTo(step - 1)}>⬅️ আগে</button>

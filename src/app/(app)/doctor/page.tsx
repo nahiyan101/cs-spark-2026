@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { openByCode } from "@/app/actions/visits";
 import { SimpleForm } from "@/components/simple-form";
-import { field, Section } from "@/components/ui";
+import { card, field, Section } from "@/components/ui";
 import { VisitList } from "@/components/visit-list";
 import { requireUser } from "@/lib/auth";
 import { listCards } from "@/lib/cards";
@@ -15,14 +15,14 @@ export default async function DoctorPage() {
   const [visits, cards] = await Promise.all([listVisits(user), listCards()]);
   return (
     <>
-      <h1 className="text-3xl font-bold">🩺 রোগীর কোড দিন</h1>
-      <div className="mt-4 max-w-sm">
+      <h1 className="text-4xl">🩺 রোগীর কোড দিন</h1>
+      <div className={`${card} mt-5 max-w-md p-6 shadow-hard`}>
         <SimpleForm action={openByCode} submit="ভিজিট খুলুন">
           <label className="font-semibold">
             রোগীর ফোনে দেখানো ৬ অক্ষরের কোড
             <input name="code" required maxLength={6} autoComplete="off" className={`${field} font-mono text-2xl uppercase tracking-widest`} />
           </label>
-          <p className="text-slate-700">ডেমোর জন্য: <code>{demoVisitCode}</code></p>
+          <p className="font-semibold">ডেমোর জন্য: <code>{demoVisitCode}</code></p>
         </SimpleForm>
       </div>
       <Section title="আমার রোগী" icon="📋">

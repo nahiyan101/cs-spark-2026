@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
-import { Noto_Sans_Bengali } from "next/font/google";
+import { Baloo_Da_2, Noto_Sans_Bengali } from "next/font/google";
 import { site } from "@/lib/site";
 import "./globals.css";
 
 const bengali = Noto_Sans_Bengali({
   variable: "--font-bengali",
+  subsets: ["bengali", "latin"],
+});
+
+const heading = Baloo_Da_2({
+  variable: "--font-heading",
   subsets: ["bengali", "latin"],
 });
 
@@ -15,8 +20,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="bn" className={bengali.variable}>
-      <body className="min-h-screen bg-white font-sans text-slate-900 antialiased">
+    <html lang="bn" className={`${bengali.variable} ${heading.variable}`}>
+      <body className="min-h-screen bg-page font-sans text-ink antialiased print:bg-white">
         {children}
       </body>
     </html>

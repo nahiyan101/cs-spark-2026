@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { addCard, addDoctor, resetDemo, setCardActive } from "@/app/actions/admin";
 import { SimpleForm } from "@/components/simple-form";
-import { field, Icon, secondary, Section } from "@/components/ui";
+import { card, field, Icon, secondary, Section } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { listCards } from "@/lib/cards";
 import { cardKinds } from "@/lib/catalog";
@@ -14,11 +14,12 @@ export default async function AdminPage() {
   const [cards, doctors] = await Promise.all([listCards(), listDoctors()]);
   return (
     <>
-      <h1 className="text-3xl font-bold">⚙️ অ্যাডমিন</h1>
-      <p className="mt-2 text-lg text-slate-700">অ্যাডমিন ছবি আর ডাক্তারের অ্যাকাউন্ট সামলান। রোগীর কোনো তথ্য দেখতে পান না।</p>
+      <h1 className="text-4xl">⚙️ অ্যাডমিন</h1>
+      <p className="mt-2 text-lg">অ্যাডমিন ছবি আর ডাক্তারের অ্যাকাউন্ট সামলান। রোগীর কোনো তথ্য দেখতে পান না।</p>
 
       <div className="grid gap-x-8 md:grid-cols-2">
         <Section title="নতুন ছবি" icon="🖼️">
+          <div className={`${card} p-5 shadow-hard`}>
           <SimpleForm action={addCard} submit="ছবি যোগ করুন">
             <label className="font-semibold">
               ধরন
@@ -29,14 +30,17 @@ export default async function AdminPage() {
             <label className="font-semibold">ইমোজি<input name="icon" required maxLength={16} autoComplete="off" className={field} /></label>
             <label className="font-semibold">লেখা<input name="label" required maxLength={60} autoComplete="off" className={field} /></label>
           </SimpleForm>
+          </div>
         </Section>
         <Section title="নতুন ডাক্তার" icon="🩺">
+          <div className={`${card} p-5 shadow-hard`}>
           <SimpleForm action={addDoctor} submit="ডাক্তার যোগ করুন">
             <label className="font-semibold">নাম<input name="name" required maxLength={80} autoComplete="off" className={field} /></label>
             <label className="font-semibold">ইমেইল<input name="email" type="email" required autoComplete="off" className={field} /></label>
             <label className="font-semibold">পাসওয়ার্ড<input name="password" type="password" required minLength={8} autoComplete="new-password" className={field} /></label>
           </SimpleForm>
           <ul className="mt-4 list-disc pl-6">{doctors.map((doctor) => <li key={doctor.id}>{doctor.name} ({doctor.email})</li>)}</ul>
+          </div>
         </Section>
       </div>
 
@@ -44,7 +48,7 @@ export default async function AdminPage() {
         <Section key={kind.id} title={kind.label}>
           <ul className="grid gap-2 sm:grid-cols-2">
             {cards.filter((card) => card.kind === kind.id).map((card) => (
-              <li key={card.id} className="flex items-center gap-3 rounded-xl border border-slate-300 p-3">
+              <li key={card.id} className="flex items-center gap-3 rounded-xl border-2 border-ink bg-paper p-3">
                 <Icon className={`text-3xl ${card.active ? "" : "opacity-40"}`}>{card.icon}</Icon>
                 <span className="flex-1 font-semibold">{card.label}{!card.active && " (লুকানো)"}</span>
                 <form action={setCardActive.bind(null, card.id, !card.active)}>
