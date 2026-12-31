@@ -51,10 +51,10 @@ export default async function VisitPage({ params }: PageProps<"/visits/[id]">) {
             <StepList steps={visit.steps} />
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {visit.advice.map((adviceId) => {
-                const card = findOption(cards, adviceId);
-                return card && (
+                const advice = findOption(cards, adviceId);
+                return advice && (
                   <li key={adviceId} className={`${card} p-4 text-center text-lg font-semibold`}>
-                    <Icon className="mb-2 block text-5xl">{card.icon}</Icon>{card.label}
+                    <Icon className="mb-2 block text-5xl">{advice.icon}</Icon>{advice.label}
                   </li>
                 );
               })}

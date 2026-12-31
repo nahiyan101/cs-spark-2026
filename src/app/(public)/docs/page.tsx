@@ -31,7 +31,7 @@ const cell = "border-2 border-ink p-3 text-left align-top";
 export default function DocsPage() {
   return (
     <article lang="en" className={`${card} p-6 shadow-hard sm:p-10`}>
-      <h1 className="text-5xl">Documentation</h1>
+      <h1 className="text-4xl sm:text-5xl">Documentation</h1>
 
       <Block title="1. Overview">
         <p>

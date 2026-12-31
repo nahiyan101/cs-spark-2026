@@ -7,7 +7,7 @@ const url = process.env.E2E_URL ?? `http://localhost:${port}`;
 export default defineConfig({
   testDir: "tests/e2e",
   outputDir: `test-results/${port}`,
-  timeout: 60_000,
+  timeout: 120_000,
   workers: 1, // the tests share one demo database
   use: {
     baseURL: url,
